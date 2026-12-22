@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Estructuras de cables</title>
+<meta name="claude:search" content="Aplicación docente para definir un cable colgado de dos apoyos con cargas verticales, puntuales o uniformes, y resolverlo paso a paso. Editor gráfico con cotas, deshacer y ejemplos, modo para resolver primero a mano con pistas, reacciones, forma del cable y tracciones, exploración de la familia de cables y teoría en una página. En castellano, con modo claro y oscuro.">
+<meta name="description" content="Aplicación docente para definir un cable con cargas verticales, puntuales o uniformes, y resolverlo paso a paso: reacciones, forma del cable y tracciones.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/estilos.css">
+</head>
+<body>
+
+<div class="band gie"><div class="wrap gie-w">
+<p>Grupo de innovación educativa: Diseño de Estructuras Arquitectónicas. Escuela Técnica Superior de Arquitectura. Universidade da Coruña. Diciembre 2026.</p>
+<div class="lg">
+<a href="https://www.udc.gal/es/gea/" target="_blank" rel="noopener" title="Departamento (DCEACA)"><img src="img/logo-departamento.png" alt="Logotipo del Departamento" width="52" height="52"></a>
+<a href="https://etsa.udc.es/web/" target="_blank" rel="noopener" title="ETSAC"><img class="lgi" src="img/logo-etsac.png" alt="Logotipo de la ETSAC" width="52" height="52"></a>
+<a href="https://www.udc.gal/es/" target="_blank" rel="noopener" title="Universidade da Coruña"><img src="img/logo-udc.png" alt="Logotipo de la Universidade da Coruña" width="52" height="52"></a>
+</div>
+</div></div>
+
+<header class="band hd"><div class="wrap">
+<div><h1>Estructuras de cables. <span class="ver">v0.7.2</span></h1>
+<p class="sub">Define el cable, sus cargas verticales y el dato que lo determina, y sigue la resolución paso a paso: reacciones, forma del cable y tracciones.</p></div>
+</div></header>
+
+<section class="band sec"><div class="wrap">
+<h2 class="stt">1. Definición del cable.</h2>
+<div class="ctl">
+<label class="t" for="ejemplo">Ejemplo</label>
+<select id="ejemplo"></select>
+<button class="btn" id="nuevo" type="button" title="Empezar con un cable sencillo de una sola carga">Cable nuevo</button>
+<button class="btn" id="bhelp" type="button" aria-expanded="false" aria-controls="help" title="Mostrar u ocultar la ayuda"><svg viewBox="0 0 24 24" aria-hidden="true" class="ic"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.6v.6"/><circle cx="12" cy="17" r=".6"/></svg><span>Ayuda</span></button>
+</div>
+
+<div id="help" class="help" hidden>
+<div class="hg"><h4>Mover</h4><ul><li>Arrastra una carga en horizontal para cambiar su posición.</li><li>El punto con anillo violeta es el de flecha conocida: también se arrastra en vertical.</li><li>Arrastra el apoyo derecho para cambiar la luz y el desnivel. El apoyo A es siempre el origen.</li><li>Con carga uniforme, arrastra en vertical la línea del punto más bajo.</li><li>Arrastra «Añadir carga» hasta el dibujo para ponerla donde quieras.</li><li>Con Mayús, movimiento libre, sin imán.</li></ul></div>
+<div class="hg"><h4>Escribir valores</h4><ul><li>Pulsa una cota, una carga o el dato en el dibujo y teclea el valor. También en la columna de la derecha.</li><li>En esos recuadros también funciona la rueda del ratón: 0,05 m o 1 kN por paso, y diez veces más con Mayús. En la columna, pulsa antes el campo. Esc cancela.</li><li>Se admite la coma decimal y también una fracción, como 2,5/12.</li><li>Al cambiar la distancia entre dos puntos se desplaza todo lo que queda a la derecha.</li></ul></div>
+<div class="hg"><h4>El dato adicional</h4><ul><li>Con los apoyos y las cargas no basta: infinitos cables distintos cumplen el equilibrio. El enunciado da además un dato sobre la forma: la flecha de un punto, la pendiente de un tramo extremo o, con carga uniforme, la profundidad del punto más bajo.</li><li>Si un cambio lleva el cable a una posición imposible, ese dato se ajusta y el cable vuelve a colgar de forma natural.</li><li>Las flechas se miden hacia abajo desde la horizontal de A.</li></ul></div>
+<div class="hg"><h4>Practicar</h4><ul><li>Los resultados empiezan ocultos. La franja amarilla, sobre el dibujo, los muestra o los vuelve a ocultar.</li><li>El enunciado queda siempre a la vista, con el cable por determinar en rojo y una forma orientativa. El cable resuelto aparece encima, en azul oscuro, tramo a tramo.</li><li>«Pista» da una orientación sin mostrar la ecuación.</li><li>Si cambias el enunciado, la práctica empieza de nuevo. Al deshacer el cambio, recuperas lo que habías descubierto.</li></ul></div>
+<div class="hg"><h4>Teclado</h4><ul><li>Flechas: mueven lo seleccionado 0,10 m (con Mayús, 1,00 m).</li><li>Supr borra la carga seleccionada.</li><li>Ctrl+Z deshace; Ctrl+Y rehace.</li></ul></div>
+<div class="hg"><h4>Vista</h4><ul><li>La rueda del ratón sobre el dibujo, o − y +, para acercar y alejar.</li><li>Arrastra el fondo para desplazar el dibujo.</li><li>Doble clic en el fondo, o «Encuadrar», muestra todo el cable. También doble clic con la rueda.</li></ul></div>
+</div>
+
+<div id="exinfo" class="exinfo" aria-live="polite" hidden></div>
+
+<div class="ed">
+<div class="fig">
+<div class="fhd">
+<h3>Cable, apoyos y cargas <span class="u">(cotas en m)</span></h3>
+<button type="button" class="ocu" id="ocultar" aria-pressed="false">
+<svg viewBox="0 0 24 24" aria-hidden="true" class="ojo"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path d="M4 20 20 4" class="tacha"/></svg>
+<b id="oct">Resultados ocultos</b>
+<span id="och"></span>
+<span class="ocp" id="ocp"></span>
+</button>
+<div class="bbar" role="toolbar" aria-label="Vista y edición">
+<button id="undo" type="button" title="Deshacer (Ctrl+Z)"><svg viewBox="0 0 24 24" aria-hidden="true" class="ic"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg><span class="sr">Deshacer</span></button>
+<button id="redo" type="button" title="Rehacer (Ctrl+Y)"><svg viewBox="0 0 24 24" aria-hidden="true" class="ic"><path d="m15 14 5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></svg><span class="sr">Rehacer</span></button>
+<button id="bzo" class="zb" type="button" aria-label="Alejar" title="Alejar">−</button>
+<button id="bzi" class="zb" type="button" aria-label="Acercar" title="Acercar">+</button>
+<button id="bfit" type="button" title="Ver todo el cable (doble clic en el fondo del dibujo)">Encuadrar</button>
+<div class="vw" role="group" aria-label="Qué se ve en el dibujo"><span>Ver:</span>
+<button type="button" data-ver="cargas" aria-pressed="true" title="Mostrar u ocultar las cargas">Cargas</button>
+<button type="button" data-ver="cotas" aria-pressed="true" title="Mostrar u ocultar las cotas">Cotas</button>
+<button type="button" data-ver="reacciones" aria-pressed="true" title="Mostrar u ocultar las reacciones ya descubiertas">Reacciones</button>
+<button type="button" data-ver="angulos" aria-pressed="true" title="Mostrar u ocultar los ángulos ya descubiertos">Ángulos</button>
+<button type="button" data-ver="tracciones" aria-pressed="true" title="Mostrar u ocultar las tracciones ya descubiertas: su valor y el grosor de cada tramo">Tracciones</button>
+</div>
+<div class="rej">
+<label class="chk" title="Imán: las posiciones se redondean al paso elegido (Mayús lo desactiva mientras arrastras)"><input type="checkbox" id="iman" checked> Imán</label>
+<select id="paso" aria-label="Paso del imán"><option value="0.25">0,25 m</option><option value="0.5" selected>0,5 m</option><option value="1">1 m</option></select>
+</div>
+</div>
+</div>
+<div class="svw" id="svw"><svg id="sv" class="dib" tabindex="0" role="group" aria-label="Dibujo del cable con sus apoyos, sus cargas y sus cotas"></svg><div id="msgs" aria-live="polite"></div></div>
+<div class="leyenda" aria-label="Leyenda del dibujo"><span class="lg-i"><svg viewBox="0 0 34 14" aria-hidden="true"><path d="M1 7h32" class="lg-e"/></svg>Enunciado: cable por determinar (forma orientativa)</span><span class="lg-i"><svg viewBox="0 0 34 14" aria-hidden="true"><path d="M1 7h32" class="lg-c"/></svg>Cable resuelto: más grueso cuanto mayor es la tracción</span><span class="lg-i"><i class="lg-d">f</i>Dato</span><span class="lg-i"><i class="lg-q">f = ?</i>Incógnita</span></div>
+<p class="rec" id="rec"></p>
+</div>
+
+<div class="side">
+<div class="box herrbox"><h3>Tipo de carga</h3>
+<div class="herr" id="herr" role="group" aria-label="Tipo de carga"></div>
+</div>
+<div class="listas" id="listas"></div>
+</div>
+</div>
+</div></section>
+
+<section class="band sec" id="resolucion"><div class="wrap">
+<h2 class="stt">2. Resolución paso a paso.</h2>
+<div class="prb" id="prb"></div>
+<div class="resg">
+<div class="box enun-box" id="enun"></div>
+<div class="box eqbox"><div class="eqcab"><h3>Equilibrio, forma y tracciones</h3><span class="conv"><svg viewBox="0 0 74 70" width="66" height="62" role="img" aria-label="Criterio positivo de signos: hacia la derecha, hacia arriba y giro antihorario"><g style="stroke:var(--ink);stroke-width:1.8;fill:none;stroke-linecap:round"><path d="M20 64V12"/><path d="M8 50H58"/><path d="M50.3 63.3A29 29 0 0 0 42 8.3"/><circle cx="38" cy="32" r="7.5"/><path d="M34 32h8M38 28v8"/></g><g style="fill:var(--ink)"><path d="M20 4l-4.5 9h9z"/><path d="M66 50l-9-4.5v9z"/><path d="M33 8.4L41.9 3.9L42 12.7Z"/></g></svg><span class="convt">Criterio positivo<br>de signos</span></span></div>
+<div id="pasos"></div></div>
+</div>
+</div></section>
+
+<section class="band sec" id="explorar"><div class="wrap">
+<h2 class="stt">3. Explorar la familia de cables.</h2>
+<div id="familia"></div>
+</div></section>
+
+<section class="band th" id="teoria" aria-labelledby="teoria-t"><div class="wrap">
+<h2 id="teoria-t" class="stt">La teoría en una página.</h2>
+<div class="thg" id="teoria-c"></div>
+</div></section>
+
+<footer class="band ft"><div class="wrap">
+<p class="aviso">Aplicación realizada por Pepe Vázquez-Rodríguez, con Claude como principal desarrollador, como herramienta de aprendizaje para el estudiantado de la materia Fundamentos Físicos para la Arquitectura 1 de la Escuela Técnica Superior de Arquitectura de A Coruña. Forma parte de un conjunto de <a class="apps" href="https://pepe-vazquez.github.io/apps/" target="_blank" rel="noopener" title="Catálogo de aplicaciones de Física 1">aplicaciones de estructuras</a>.<br>Los resultados que aparecen en pantalla deben ser revisados con cuidado por el usuario de acuerdo con la documentación compartida por el profesor en el campus virtual y en el equipo de Teams de la materia.<br><span class="mut">Unidades: kN y m. Cables flexibles, inextensibles y de peso despreciable, colgados de dos apoyos fijos, con cargas verticales: puntuales, o uniforme por metro de proyección horizontal en toda la luz.</span></p>
+<div class="fab"><a href="https://fabacademy.org/2025/labs/aindustriosa/students/pepe-vazquez/" target="_blank" rel="noopener" title="Fab Academy: Pepe Vázquez-Rodríguez"><img class="lgi" src="img/logo-fabacademy.png" alt="Logotipo de Pepe Vázquez-Rodríguez en Fab Academy" width="52" height="52"></a><span class="fabt"><span class="pv">Pepe Vázquez-Rodríguez © 2026</span><span class="lic">Licencia MIT. Los logotipos institucionales pertenecen a sus respectivos titulares y no están incluidos en esta licencia.</span></span><button type="button" class="thm" id="thm" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"></svg><span>Modo oscuro</span></button></div>
+</div></footer>
+
+<script src="js/comun/svg.js"></script>
+<script src="js/comun/historial.js"></script>
+<script src="js/modelo.js"></script>
+<script src="js/motor.js"></script>
+<script src="js/didactica/escribir.js"></script>
+<script src="js/didactica/puntuales.js"></script>
+<script src="js/didactica/parabola.js"></script>
+<script src="js/didactica/practica.js"></script>
+<script src="js/graficos/croquis.js"></script>
+<script src="js/graficos/cable.js"></script>
+<script src="js/graficos/teoria.js"></script>
+<script src="datos/ejercicios.js"></script>
+<script src="js/editor.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
