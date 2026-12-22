@@ -1,4 +1,4 @@
-# Estructuras de cables · v0.7.2
+# Estructuras de cables · v0.7.3
 
 Aplicación docente para la materia Fundamentos Físicos para la Arquitectura 1 (ETSAC, Universidade da Coruña). Misma familia que Estructuras articuladas, Diagramas e Inercias. Se abre con doble clic en `index.html`: no necesita servidor ni instalación.
 
