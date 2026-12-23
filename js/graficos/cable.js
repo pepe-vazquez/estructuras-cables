@@ -15,7 +15,7 @@
   const M = EC.Modelo || require('../modelo.js');
   const Pr = EC.Practica || require('../didactica/practica.js');
   const Cr = EC.Croquis || require('./croquis.js');
-  const r2 = S.r2, n = (v) => S.num(v, 2), { ln, poli, sub, girado, angulo } = Cr;
+  const _t = S.t, r2 = S.r2, n = (v) => S.num(v, 2), { ln, poli, sub, girado, angulo } = Cr;
 
   function marco(e, r, visible, W, H) {
     const L = M.luz(e), uni = e.carga.tipo === 'uniforme', estrecho = W < 560, mx = estrecho ? 73 : 150, md = mx + (estrecho && Math.abs(M.desnivel(e)) > 1e-9 ? 28 : 0), arriba = 104, abajo = uni ? 144 : estrecho && e.carga.lista.length > 3 ? 160 : 146;
@@ -104,7 +104,7 @@
     [['izq', p[0]], ['der', p[p.length - 1]]].forEach(([id, q]) => {
       const x = X(q.x), y = Y(q.f), s = id === 'izq' ? -1 : 1, v = id === 'izq' ? 'Va' : 'Vb';
       g += `<g class="ob-apoyo${op.sel === id ? ' sel' : ''}">${S.apoyoFijo(x, y, 270, 1.15)}</g>`;
-      if (id === 'der' && !op.fijo) hit += `<rect x="${r2(x - 22)}" y="${r2(y - 40)}" width="44" height="52" class="hit" data-apoyo="der"><title>Apoyo ${nom.der}: arrástralo para cambiar la luz y el desnivel</title></rect>`;
+      if (id === 'der' && !op.fijo) hit += `<rect x="${r2(x - 22)}" y="${r2(y - 40)}" width="44" height="52" class="hit" data-apoyo="der"><title>${_t`Apoyo ${nom.der}: arrástralo para cambiar la luz y el desnivel`}</title></rect>`;
       if (!ver.reacciones) return;
       const vv = ok && visible(v), vh = ok && visible('H'), a = y - 40, b = y - 76, cv = vv ? 'reac' : 'reac inc', ch = vh ? 'reac' : 'reac inc';
       g += vv && r[v] < 0 ? S.flecha(x, b, x, a, cv, 10) : S.flecha(x, a, x, b, cv, 10);
@@ -169,7 +169,7 @@
     if (d.tipo === 'pendiente') {
       const i = d.lado === 'izq' ? 0 : en.length - 2, a = en[i], b = en[i + 1], mx = X((a.x + b.x) / 2), my = Y((a.f + b.f) / 2), xe = d.lado === 'izq' ? a : b, ye = d.lado === 'izq' ? b : a;
       g += poli([[X(a.x), Y(a.f)], [X(xe.x), Y(ye.f)], [X(b.x), Y(b.f)]], 'gflecha dato');
-      et += editable('dato', R.poner([[mx, Math.max(Y(a.f), Y(b.f)) + 19], [mx, my - 16], [mx, my + 46]], `tg ${sub('α', nom[a.id] + nom[b.id])} = ${S.num(d.valor, 4)}`, 'ctt dt'));
+      et += editable('dato', R.poner([[mx, Math.max(Y(a.f), Y(b.f)) + 19], [mx, my - 16], [mx, my + 46]], `${_t('tg')} ${sub('α', nom[a.id] + nom[b.id])} = ${S.num(d.valor, 4)}`, 'ctt dt'));
     }
 
     // cargas
@@ -183,11 +183,11 @@
       fondo = yb + 44;
     } else {
       if (ver.cargas) e.carga.lista.forEach((q) => {
-        const z = p.find((a) => a.id === q.id), x = X(z.x), y = Y(z.f);
+        const z = p.find((a) => a.id === q.id), x = X(z.x), y = Y(z.f), lado = 7 + 3.9 * n(q.P).length + 12;
         g += `<g class="ob-carga${op.sel === q.id ? ' sel' : ''}">${S.flecha(x, y + 8, x, y + 48, 'ld', 12)}</g>`;
-        et += editable('P:' + q.id, R.poner(op.fijo ? [[x, y + 63], [x + 32, y + 42], [x - 32, y + 42], ...(e.carga.lista.length > 3 ? [[x, y + 77]] : [])] : [[x + 34, y + 42], [x - 34, y + 42], [x, y + 64]], `${n(q.P)} kN`, 'ldt'));
+        et += editable('P:' + q.id, R.poner(op.fijo ? [[x, y + 63], [x + lado, y + 42], [x - lado, y + 42], ...(e.carga.lista.length > 3 ? [[x, y + 77]] : [])] : [[x + lado, y + 42], [x - lado, y + 42], [x, y + 68], ...(W < 560 ? [[x, y + 84]] : [])], `${n(q.P)} kN`, 'ldt'));
       });
-      fondo += op.fijo ? (e.carga.lista.length > 3 ? 82 : 68) : 58;
+      fondo += op.fijo ? (e.carga.lista.length > 3 ? 82 : 68) : W >= 560 ? 58 : e.carga.lista.length > 3 ? 98 : 72;
     }
 
     // puntos y letras
@@ -195,13 +195,15 @@
       const x = X(q.x), y = Y(q.f);
       const dato = d.tipo === 'flecha' && d.punto === q.id, esc = !q.conocido;
       g += `<g class="ob-nudo${op.sel === q.id ? ' sel' : ''}${esc ? ' esq' : ''}${dato ? ' dato' : ''}"><circle cx="${r2(x)}" cy="${r2(y)}" r="${dato ? 7 : 5.5}" class="art"/></g>`;
-      if (!uni && !op.fijo && q.id !== 'izq' && q.id !== 'der') hit += `<rect x="${r2(x - 16)}" y="${r2(y - 16)}" width="32" height="70" class="hit" data-carga="${q.id}"><title>${nom[q.id]}: ${dato ? 'arrástralo para cambiar su posición y su flecha' : 'arrástralo en horizontal'}</title></rect>`;
+      if (!uni && !op.fijo && q.id !== 'izq' && q.id !== 'der') hit += `<rect x="${r2(x - 16)}" y="${r2(y - 16)}" width="32" height="70" class="hit" data-carga="${q.id}"><title>${nom[q.id]}: ${dato ? _t('arrástralo para cambiar su posición y su flecha') : _t('arrástralo en horizontal')}</title></rect>`;
     });
-    if (uni && !op.fijo) hit += `<rect x="${r2(X(0))}" y="${r2(Y(d.valor) - 11)}" width="${r2(L * k)}" height="22" class="hit" data-dato="1"><title>Arrastra en vertical para cambiar la profundidad del punto más bajo</title></rect>`;
+    if (uni && !op.fijo) hit += `<rect x="${r2(X(0))}" y="${r2(Y(d.valor) - 11)}" width="${r2(L * k)}" height="22" class="hit" data-dato="1"><title>${_t('Arrastra en vertical para cambiar la profundidad del punto más bajo')}</title></rect>`;
 
     // cotas, siempre con dos decimales
     if (ver.cotas) {
       const cota = (xa, xb, y, clave, txt) => {
+        const corto = txt.replace(/[.,]00$/, '');
+        if (X(xb) - X(xa) < txt.length * 7.6) txt = corto;      // 10,00 pasa a 10 si no cabe
         const m = (X(xa) + X(xb)) / 2, an = Math.max(txt.length * 7.6, 30), cabe = X(xb) - X(xa) >= txt.length * 7.2, yt = cabe ? y - 5 : y + 15;
         const q = ln(X(xa), y, X(xb), y, 'ct') + [xa, xb].map((x) => `<circle cx="${r2(X(x))}" cy="${r2(y)}" r="2.4" class="ctp"/>`).join('') +
           (clave && !op.fijo ? `<rect x="${r2(m - an / 2)}" y="${r2(yt - 16)}" width="${r2(an)}" height="24" rx="4" class="cota-hit"/>` : '') + S.texto(m, yt, txt, 'ctt', 'middle');

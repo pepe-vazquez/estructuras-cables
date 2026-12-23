@@ -12,7 +12,9 @@
   // (pruebas sin navegador), castellano.
   const I = () => raiz.EC && raiz.EC.I18n;
   const dec = () => (I() ? I().dec() : ',');
+  // Admite una plantilla: t`Carga en ${nombre}` busca «Carga en {0}».
   function t(s, ...a) {
+    if (Array.isArray(s)) s = s.reduce((q, v, i) => `${q}{${i - 1}}${v}`);
     if (I()) return I().t(s, ...a);
     return a.length ? String(s).replace(/\{(\d+)\}/g, (m, i) => (a[i] != null ? a[i] : m)) : s;
   }

@@ -5,7 +5,7 @@
    ===================================================================== */
 (function (raiz) {
   'use strict';
-  const { Modelo: M, Motor, Cable, Practica, Svg: S } = raiz.EC;
+  const { Modelo: M, Motor, Cable, Practica, Svg: S } = raiz.EC, _t = S.t;
 
   // «2,5», «2.5» y «2,5/12» → número
   // el teclado decimal del iPhone no tiene signo menos: donde el valor puede ser negativo, teclado normal
@@ -141,7 +141,7 @@
       const q = ev.shiftKey ? 1 : 0.1, id = this.sel;
       this.app.operar((e) => {
         if (id === 'der') return M.moverApoyo(e, e.apoyos.der.x + d[0] * q, e.apoyos.der.y + d[1] * q);
-        if (d[1]) return e.dato.tipo === 'flecha' && e.dato.punto === id ? M.cambiarDato(e, e.dato.valor - d[1] * q) : { error: 'Solo se mueve en vertical el punto cuya flecha es el dato.' };
+        if (d[1]) return e.dato.tipo === 'flecha' && e.dato.punto === id ? M.cambiarDato(e, e.dato.valor - d[1] * q) : { error: _t('Solo se mueve en vertical el punto cuya flecha es el dato.') };
         return M.moverCarga(e, id, e.carga.lista.find((k) => k.id === id).x + d[0] * q);
       });
     }
@@ -192,8 +192,8 @@
       this.cerrar();
       const p = this.punto(ev), i = document.createElement('input'), r = this.svg.getBoundingClientRect(), c = this.caja.getBoundingClientRect();
       i.type = 'text'; i.inputMode = teclado(clave); i.className = 'cotain'; i.value = escribir(this.valorDe(clave));
-      i.title = 'Escribe el valor o usa la rueda del ratón. Intro acepta; Esc cancela';
-      i.setAttribute('aria-label', 'Nuevo valor: escríbelo o usa la rueda; Intro para aplicar, Esc para cancelar');
+      i.title = _t('Escribe el valor o usa la rueda del ratón. Intro acepta; Esc cancela');
+      i.setAttribute('aria-label', _t('Nuevo valor: escríbelo o usa la rueda; Intro para aplicar, Esc para cancelar'));
       i.style.left = Math.min(Math.max(p.x + r.left - c.left - 42, 2), r.width - 88) + 'px';
       i.style.top = p.y + r.top - c.top - 20 + 'px';
       this.caja.appendChild(i);

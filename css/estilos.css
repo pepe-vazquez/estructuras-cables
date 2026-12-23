@@ -174,8 +174,11 @@ svg .ib-h2 { stroke: var(--p); stroke-width: 2.2; }
 .dib .cota:hover .cota-hit, .dib .cota.abierta .cota-hit { fill: color-mix(in srgb, var(--p) 12%, transparent); }
 .dib .cota:hover .ctt, .dib .cota.abierta .ctt { fill: var(--p); }
 .dib .cand { cursor: pointer; }
+.dib .cand .bd { fill: var(--bg); stroke: var(--mut); stroke-width: 1.3; }
 .dib .cand:not(.on):not(.impl) { opacity: .55; }
 .dib .cand:hover { opacity: 1; }
+.dib .cand:hover .bd { stroke: var(--p); }
+.dib .cand.on .bd { fill: var(--p); stroke: var(--p); }
 .dib .ctp { fill: var(--secs); }
 .dib .ctt { font-size: 12.5px; fill: var(--mut); font-family: 'IBM Plex Mono', monospace; }
 .rec { display: flex; flex-wrap: wrap; gap: 4px 18px; margin: 6px 6px 0; font-size: 14px; color: var(--mut); }
@@ -195,6 +198,7 @@ svg .ib-h2 { stroke: var(--p); stroke-width: 2.2; }
 .row .u { font-size: 13px; color: var(--mut); }
 .row input[type=text] { min-height: 36px; padding: 4px 8px; font-size: 15px; font-family: 'IBM Plex Mono', monospace; text-align: right; }
 .row input.nom { width: 46px; text-align: center; font-weight: 700; }
+.row input.mal { border-color: var(--bad); background: var(--negbg); }
 .row select { min-height: 36px; padding: 2px 6px; font-size: 15px; font-family: 'IBM Plex Mono', monospace; }
 .row .del { margin-left: auto; min-height: 34px; width: 34px; padding: 0; display: inline-grid; place-items: center; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); cursor: pointer; color: var(--mut); }
 .row .del:hover { color: var(--bad); border-color: var(--bad); }
@@ -207,7 +211,10 @@ svg .ib-h2 { stroke: var(--p); stroke-width: 2.2; }
 .seg button[aria-pressed=true] { background: var(--selbg); color: var(--p); font-weight: 700; }
 #pop { position: absolute; z-index: 40; max-width: min(400px, calc(100% - 8px)); padding: 8px 10px 10px; border: 2px solid var(--pc, var(--line)); border-radius: 12px; background: var(--bg); box-shadow: 0 6px 24px rgb(0 0 0 / .18); }
 #pop[hidden] { display: none; }
+#pop .pt { font-weight: 700; font-size: 15px; margin: 0 28px 6px 2px; cursor: move; user-select: none; touch-action: none; }
 #pop.arrastrando { opacity: .92; box-shadow: 0 10px 32px rgb(0 0 0 / .25); }
+#iso .msg { margin-top: 8px; }
+#iso .msg b { font-style: italic; }
 @media (max-width: 600px) {
   .herr { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .bbar #undo span, .bbar #redo span { display: none; }
@@ -349,6 +356,8 @@ svg .ib-h2 { stroke: var(--p); stroke-width: 2.2; }
 .th-fig .sup { fill: var(--fin); stroke: var(--fins); stroke-width: 1.4; stroke-linejoin: round; }
 .th-fig line.sup { fill: none; }
 .th-fig .hat { stroke: var(--fins); stroke-width: 1; }
+.th-fig .tw { stroke: var(--warn); stroke-width: 2.4; }
+.th-fig .tw.punta { fill: var(--warn); stroke: none; }
 .th-fig text { font-size: 13px; fill: var(--ink); }
 .th-fig .tt { font-weight: 600; }
 .th-fig .tm { fill: var(--mut); font-size: 12.5px; }
@@ -362,6 +371,48 @@ svg .ib-h2 { stroke: var(--p); stroke-width: 2.2; }
 .exinfo .exenun { color: var(--ink); }
 .exinfo .exenun .t { font-weight: 600; margin-right: 4px; }
 .hd .wrap { display: flex; align-items: center; justify-content: space-between; gap: 8px 16px; flex-wrap: wrap; }
+.lsw { display: inline-flex; flex: none; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+.lsw button { appearance: none; border: 0; margin: 0; background: transparent; font: inherit; font-size: 13px; font-weight: 600; letter-spacing: .04em; color: var(--mut); padding: 6px 11px; min-height: 32px; cursor: pointer; }
+.lsw button + button { border-left: 1px solid var(--line); }
+.lsw button[aria-pressed=true] { background: var(--p); color: var(--bg); }
+.lsw button:focus-visible { outline: 2px solid var(--p); outline-offset: -2px; }
+.msgrp { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; row-gap: 8px; }
+#msname { min-width: 120px; width: 190px; min-height: 44px; font-size: 15px; padding: 6px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--ink); }
+.msgrp .btn { flex: none; }
+.msgrp .ib { width: 44px; padding: 0; display: inline-grid; place-items: center; }
+.msgrp .dl2 { color: var(--bad); border-color: var(--bad); }
+.msgrp #mssave.saved, .msgrp #mssave:disabled { color: var(--ok); border-color: var(--line); background: transparent; cursor: default; opacity: .85; }
+.btn.pri { border-color: var(--p); color: var(--p); }
+.mscf { flex: none; display: inline-flex; align-items: center; gap: 4px; }
+.mscf[hidden], .msgrp [hidden] { display: none; }
+.mscq { font-size: 13px; font-weight: 500; color: var(--warn); white-space: nowrap; margin-right: 2px; }
+.mscf .btn { padding: 0 12px; }
+.mscy { color: var(--warn); border-color: var(--warn); }
+.mscq.del, .mscd { color: var(--bad); }
+.mscd { border-color: var(--bad); }
+.mexp { position: relative; flex: none; display: inline-flex; }
+.msmenu { position: absolute; left: 0; top: calc(100% + 6px); z-index: 40; display: flex; flex-direction: column; gap: 2px; min-width: 330px; max-width: 340px; padding: 6px; background: var(--bg); border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 8px 24px rgba(0, 0, 0, .14); }
+.msmenu[hidden] { display: none; }
+.msmenu button { all: unset; box-sizing: border-box; display: flex; flex-direction: column; gap: 2px; padding: 9px 12px; border-radius: 7px; cursor: pointer; text-align: left; }
+.msmenu button:hover, .msmenu button:focus-visible { background: color-mix(in srgb, var(--ink) 7%, transparent); }
+.msmenu b { font-size: 14px; font-weight: 500; color: var(--ink); }
+.msmenu small { font-size: 12px; color: var(--mut); white-space: normal; line-height: 1.35; }
+.mssep { height: 1px; background: var(--line); margin: 4px 6px; }
+.bmsg { margin: 8px 0 0; padding: 8px 12px; border-left: 3px solid var(--ok); background: var(--panel); font-size: 14px; }
+.bmsg[hidden] { display: none; }
+.bmsg.err { border-left-color: var(--bad); }
+.pdfdlg { position: fixed; inset: 0; background: rgba(0, 0, 0, .38); display: flex; align-items: center; justify-content: center; z-index: 200; padding: 16px; }
+.pdfdlg[hidden] { display: none; }
+.pdfbox { background: var(--bg); color: var(--ink); border-radius: 14px; padding: 20px 22px; max-width: 480px; width: 100%; max-height: calc(100vh - 32px); overflow: auto; box-shadow: 0 14px 44px rgba(0, 0, 0, .28); }
+.pdfbox h3 { margin: 0 0 8px; font-size: 19px; }
+.pdfbox label { display: flex; gap: 10px; align-items: flex-start; padding: 7px 0; font-size: 15px; cursor: pointer; }
+.pdfbox label.dis { color: var(--mut); cursor: default; }
+.pdfbox input { accent-color: var(--p); margin: 2px 0 0; width: 18px; height: 18px; flex: none; }
+.pdfi { font-size: 13.5px; color: var(--mut); margin: 0 0 10px; }
+.pdfi:empty { display: none; }
+.pdfe { color: var(--bad); font-size: 13.5px; margin: 4px 0; }
+.pdfe:empty { display: none; }
+.pdfb { display: flex; justify-content: flex-end; gap: 8px; margin-top: 10px; }
 
 /* ---------- 4. Propio de cables ---------- */
 .dib { touch-action: pan-y; outline-offset: -2px; }
@@ -488,11 +539,12 @@ svg .ib-h2 { stroke: var(--p); stroke-width: 2.2; }
 .svw #msgs .msg { margin: 0; background: var(--bg); box-shadow: 0 4px 18px rgb(0 0 0 / .16); }
 @media (max-width: 600px) { .fhd .ocu { flex-basis: 100%; padding: 8px 12px; } .fhd .ocu .ocp { margin-left: 0; } }
 .famf .croquis, #famt .croquis { width: 100%; max-width: none; margin: 0; }
+.famd { display: grid; gap: 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); padding: 12px; } .famd .famf { min-width: 0; } .famd .famf .croquis { border: 0; border-radius: 0; background: none; }
 .famt { display: grid; gap: 14px 24px; margin-top: 14px; } .famt figure { margin: 0; min-width: 0; } .famt .croquis { width: 100%; max-width: none; margin: 0; } .famt + .eqn { margin-top: 14px; }
 .famc { display: grid; gap: 8px; justify-items: start; } .famx { gap: 20px; } .famx span + span { text-align: right; }
 @media (min-width: 760px) {
-  .famt { grid-template-columns: 156px minmax(0, 1fr) minmax(0, 1fr); align-items: stretch; }
-  .famc { grid-template-rows: minmax(0, 1fr) auto; }
+  .famd { grid-template-columns: 146px minmax(0, 1fr); align-items: stretch; padding: 14px; } .famt { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .famc { min-height: 330px; grid-template-rows: minmax(0, 1fr) auto; }
   .famh { height: 100%; grid-template: auto minmax(0, 1fr) / 34px minmax(0, 1fr); gap: 8px; } .famn { grid-column: 1 / -1; }
   /* girado, y no con writing-mode: el motor de Safari no dibuja en vertical un deslizador */
   .famr { position: relative; container-type: size; }
@@ -521,3 +573,52 @@ svg .ib-h2 { stroke: var(--p); stroke-width: 2.2; }
 .croquis .nd-ax { stroke: var(--mut); stroke-width: 1; } .croquis .nd-ax.punta { fill: var(--mut); stroke: none; }
 .th-fig .tri-g { fill: color-mix(in srgb, var(--fins) 14%, transparent); } .th-fig .tri-f { fill: color-mix(in srgb, var(--tra) 12%, transparent); }
 @media print { .ocu, .pbot, .prb, .ctl, .bbar, .side, #explorar { display: none !important; } .ed { display: block; } }
+/* Selector de idioma (como en la aplicación de inercias) */
+.hd .wrap { display: flex; align-items: center; justify-content: space-between; gap: 8px 16px; flex-wrap: wrap; }
+.lsw { display: inline-flex; flex: none; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+.lsw button { appearance: none; border: 0; margin: 0; background: transparent; font: inherit; font-size: 13px; font-weight: 600; letter-spacing: .04em; color: var(--mut); padding: 6px 11px; min-height: 32px; cursor: pointer; }
+.lsw button + button { border-left: 1px solid var(--line); }
+.lsw button[aria-pressed=true] { background: var(--p); color: var(--bg); }
+.lsw button:focus-visible { outline: 2px solid var(--p); outline-offset: -2px; }
+
+/* Mis estructuras, exportar e importar (como «Mis secciones» de la aplicación de inercias) */
+.msgrp { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; row-gap: 8px; }
+#msname { min-width: 120px; width: 190px; min-height: 44px; font-size: 15px; padding: 6px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--ink); }
+.msgrp .btn { flex: none; }
+.msgrp .ib { width: 44px; padding: 0; display: inline-grid; place-items: center; }
+.msgrp .dl2 { color: var(--bad); border-color: var(--bad); }
+.msgrp #mssave.saved, .msgrp #mssave:disabled { color: var(--ok); border-color: var(--line); background: transparent; cursor: default; opacity: .85; }
+.btn.pri { border-color: var(--p); color: var(--p); }
+.mscf { flex: none; display: inline-flex; align-items: center; gap: 4px; }
+.mscf[hidden], .msgrp [hidden] { display: none; }
+.mscq { font-size: 13px; font-weight: 500; color: var(--warn); white-space: nowrap; margin-right: 2px; }
+.mscf .btn { padding: 0 12px; }
+.mscy { color: var(--warn); border-color: var(--warn); }
+.mscq.del, .mscd { color: var(--bad); }
+.mscd { border-color: var(--bad); }
+.mexp { position: relative; flex: none; display: inline-flex; }
+.msmenu { position: absolute; left: 0; top: calc(100% + 6px); z-index: 40; display: flex; flex-direction: column; gap: 2px; min-width: 330px; max-width: 340px; padding: 6px; background: var(--bg); border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 8px 24px rgba(0, 0, 0, .14); }
+.msmenu[hidden] { display: none; }
+.msmenu button { all: unset; box-sizing: border-box; display: flex; flex-direction: column; gap: 2px; padding: 9px 12px; border-radius: 7px; cursor: pointer; text-align: left; }
+.msmenu button:hover, .msmenu button:focus-visible { background: color-mix(in srgb, var(--ink) 7%, transparent); }
+.msmenu b { font-size: 14px; font-weight: 500; color: var(--ink); }
+.msmenu small { font-size: 12px; color: var(--mut); white-space: normal; line-height: 1.35; }
+.mssep { height: 1px; background: var(--line); margin: 4px 6px; }
+.bmsg { margin: 8px 0 0; padding: 8px 12px; border-left: 3px solid var(--ok); background: var(--panel); font-size: 14px; }
+.bmsg[hidden] { display: none; }
+.bmsg.err { border-left-color: var(--bad); }
+
+/* Diálogos: PDF del ejercicio y vista previa de un SVG importado */
+.pdfdlg { position: fixed; inset: 0; background: rgba(0, 0, 0, .38); display: flex; align-items: center; justify-content: center; z-index: 200; padding: 16px; }
+.pdfdlg[hidden] { display: none; }
+.pdfbox { background: var(--bg); color: var(--ink); border-radius: 14px; padding: 20px 22px; max-width: 480px; width: 100%; max-height: calc(100vh - 32px); overflow: auto; box-shadow: 0 14px 44px rgba(0, 0, 0, .28); }
+.pdfbox h3 { margin: 0 0 8px; font-size: 19px; }
+.pdfbox label { display: flex; gap: 10px; align-items: flex-start; padding: 7px 0; font-size: 15px; cursor: pointer; }
+.pdfbox label.dis { color: var(--mut); cursor: default; }
+.pdfbox input { accent-color: var(--p); margin: 2px 0 0; width: 18px; height: 18px; flex: none; }
+.pdfi { font-size: 13.5px; color: var(--mut); margin: 0 0 10px; }
+.pdfi:empty { display: none; }
+.pdfe { color: var(--bad); font-size: 13.5px; margin: 4px 0; }
+.pdfe:empty { display: none; }
+.pdfb { display: flex; justify-content: flex-end; gap: 8px; margin-top: 10px; }
+.hd .wrap > div:first-child { flex: 1 1 0; min-width: min(100%, 420px); }

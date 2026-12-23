@@ -6,12 +6,12 @@
    ===================================================================== */
 (function (raiz) {
   'use strict';
-  const { Modelo: M, Motor, Historial, Practica, Puntuales, Parabola, Croquis, Ejercicios, Editor, Cable, Svg: S } = raiz.EC;
+  const { Modelo: M, Motor, Historial, Practica, Puntuales, Parabola, Croquis, Ejercicios, Editor, Cable, Svg: S, I18n, Teoria } = raiz.EC, _t = S.t;
   const $ = (id) => document.getElementById(id);
   const n = (v) => S.num(v, 2);
   // en los campos, dos decimales; más solo si el dato los tiene (una pendiente, por ejemplo)
   const campo = Editor.escribir;
-  const clave = (e) => JSON.stringify([e.apoyos, e.carga, e.dato]);
+  const clave = (e) => JSON.stringify(raiz.EC.Archivos.aCable(e));
 
   const hist = new Historial(M.crear(Ejercicios[0].datos), Motor.ajustar);
   const practica = new Practica();
@@ -23,7 +23,7 @@
     return cache.r;
   }
 
-  const app = { hist, practica, resultado, avisar, operar, alCambiar, enVivo, alSeleccionar };
+  const app = { hist, practica, resultado, avisar, operar, alCambiar, enVivo, alSeleccionar, abrirEstado, pintarLista, pintarPasos, ejemplo: () => ej, igualAlEjemplo: () => !!ej && clave(hist.estado) === ej.clave };
   const editor = new Editor($('sv'), $('svw'), app);
 
   /* ---------- mensajes ---------- */
@@ -42,7 +42,7 @@
   function alCambiar(arrastrando, empezadaAntes) {
     if (arrastrando) { practica.abrir(''); editor.dibujar(); pintarLado(); return; }
     practica.abrir(clave(hist.estado));
-    avisar(empezadaAntes && !practica.empezada && practica.ocultar ? 'Has cambiado el enunciado y la práctica empieza de nuevo. Si deshaces el cambio, recuperas lo que habías descubierto.' : '');
+    avisar(empezadaAntes && !practica.empezada && practica.ocultar ? _t('Has cambiado el enunciado y la práctica empieza de nuevo. Si deshaces el cambio, recuperas lo que habías descubierto.') : '');
     factor = 1;
     pintarTodo();
   }
@@ -64,7 +64,7 @@
     alCambiar(false);
   }
 
-  function pintarTodo() { editor.dibujar(); pintarCabecera(); pintarLado(); pintarPasos(); pintarFamilia(); }
+  function pintarTodo() { if (app.panel) app.panel.estado(); editor.dibujar(); pintarCabecera(); pintarLado(); pintarPasos(); pintarFamilia(); }
 
   /* ---------- 1. definición ---------- */
   function pintarCabecera() {
@@ -76,8 +76,8 @@
     // al modificar el ejemplo el bloque conserva su altura: si no, el dibujo y los botones saltan bajo el puntero
     if (mod && !el.classList.contains('mod')) el.style.minHeight = el.offsetHeight + 'px'; else if (!mod) el.style.minHeight = '';
     el.classList.toggle('mod', mod);
-    el.innerHTML = `<p class="exn"><span class="t">${mod ? 'Modificación del ejemplo' : 'Ejemplo'}</span> <b>${S.esc(ej.ej.nombre)}</b>${mod ? ' <span class="exmod">El cable se ha cambiado respecto al ejemplo original.</span>' : ''}</p>` +
-      (mod ? '' : `<p class="exnota exenun"><span class="t">Enunciado</span> ${S.esc(ej.ej.texto)}</p>`);
+    el.innerHTML = `<p class="exn"><span class="t">${mod ? _t('Modificación del ejemplo') : _t('Ejemplo')}</span> <b>${S.esc(_t(ej.ej.nombre))}</b>${mod ? ` <span class="exmod">${_t('El cable se ha cambiado respecto al ejemplo original.')}</span>` : ''}</p>` +
+      (mod ? '' : `<p class="exnota exenun"><span class="t">${_t('Enunciado')}</span> ${S.esc(ej.ej.texto.map((q) => _t(q)).join(' '))}</p><p class="exnota exenun exobj"><span class="t">${_t('Qué se practica')}</span> ${S.esc(_t(ej.ej.objetivo))}</p>`);
     el.hidden = false;
   }
 
@@ -92,21 +92,21 @@
     const e = hist.estado, nom = M.nombres(e), uni = e.carga.tipo === 'uniforme', d = e.dato;
     const foco = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.k : null;
     const inp = (k, v, et, tam) => `<input type="text" inputmode="${Editor.teclado(k)}" data-k="${k}" value="${campo(v)}" size="${tam || 5}" aria-label="${et}">`;
-    $('herr').innerHTML = [['puntuales', 'Cargas puntuales'], ['uniforme', 'Carga uniforme']].map(([t, r]) => `<button type="button" data-tipo="${t}" data-k="tipo-${t}" aria-pressed="${e.carga.tipo === t}"><svg viewBox="0 0 32 32" aria-hidden="true">${ICO[t]}</svg><span>${r}</span></button>`).join('') +
-      `<button type="button" data-anadir="1" data-k="anadir" ${uni ? 'disabled' : ''} title="Púlsalo para añadir una carga en el hueco más ancho, o arrástralo hasta su sitio en el dibujo"><svg viewBox="0 0 32 32" aria-hidden="true">${ICO.anadir}</svg><span>Añadir carga</span></button>`;
+    $('herr').innerHTML = [['puntuales', _t('Cargas puntuales')], ['uniforme', _t('Carga uniforme')]].map(([t, r]) => `<button type="button" data-tipo="${t}" data-k="tipo-${t}" aria-pressed="${e.carga.tipo === t}"><svg viewBox="0 0 32 32" aria-hidden="true">${ICO[t]}</svg><span>${r}</span></button>`).join('') +
+      `<button type="button" data-anadir="1" data-k="anadir" ${uni ? 'disabled' : ''} title="${_t('Púlsalo para añadir una carga en el hueco más ancho, o arrástralo hasta su sitio en el dibujo')}"><svg viewBox="0 0 32 32" aria-hidden="true">${ICO.anadir}</svg><span>${_t('Añadir carga')}</span></button>`;
 
-    let h = `<div class="box"><h3>Apoyos <span class="u">(m)</span></h3><div class="lst">
-<div class="row"><span class="nm">${nom.izq}</span><span class="u">Origen: x = 0, y = 0</span></div>
-<div class="row" data-id="der"><span class="nm">${nom.der}</span><label class="fld"><span class="ul">L</span>${inp('L', M.luz(e), 'Luz entre apoyos, en metros')}</label><label class="fld"><span class="ul">y</span>${inp('dy', M.desnivel(e), 'Altura del apoyo derecho sobre A, en metros')}</label><span class="nota">y es la altura de ${nom.der} sobre ${nom.izq}: negativa si ${nom.der} está más abajo.</span></div>
+    let h = `<div class="box"><h3>${_t('Apoyos')} <span class="u">(m)</span></h3><div class="lst">
+<div class="row"><span class="nm">${nom.izq}</span><span class="u">${_t('Origen: x = 0, y = 0')}</span></div>
+<div class="row" data-id="der"><span class="nm">${nom.der}</span><label class="fld"><span class="ul">L</span>${inp('L', M.luz(e), _t('Luz entre apoyos, en metros'))}</label><label class="fld"><span class="ul">y</span>${inp('dy', M.desnivel(e), _t('Altura del apoyo derecho sobre A, en metros'))}</label><span class="nota">${_t`y es la altura de ${nom.der} sobre ${nom.izq}: negativa si ${nom.der} está más abajo.`}</span></div>
 </div></div>`;
     if (uni) {
-      h += `<div class="box"><h3>Carga uniforme</h3><div class="lst"><div class="row"><label class="fld"><span class="ul">w</span>${inp('w', e.carga.w, 'Carga uniforme, en kN por metro')}<span class="u">kN/m</span></label><span class="nota">Por metro de proyección horizontal, en toda la luz.</span></div></div></div>`;
-      h += `<div class="box"><h3>Dato adicional</h3><div class="lst"><div class="row"><span class="u">Profundidad del punto más bajo, bajo A</span><label class="fld"><span class="ul">f<sub>B</sub></span>${inp('dato', d.valor, 'Profundidad del punto más bajo, en metros')}<span class="u">m</span></label></div></div></div>`;
+      h += `<div class="box"><h3>${_t('Carga uniforme')}</h3><div class="lst"><div class="row"><label class="fld"><span class="ul">w</span>${inp('w', e.carga.w, _t('Carga uniforme, en kN por metro'))}<span class="u">kN/m</span></label><span class="nota">${_t('Por metro de proyección horizontal, en toda la luz.')}</span></div></div></div>`;
+      h += `<div class="box"><h3>${_t('Dato adicional')}</h3><div class="lst"><div class="row"><span class="u">${_t('Profundidad del punto más bajo, bajo A')}</span><label class="fld"><span class="ul">f<sub>B</sub></span>${inp('dato', d.valor, _t('Profundidad del punto más bajo, en metros'))}<span class="u">m</span></label></div></div></div>`;
     } else {
-      h += `<div class="box"><h3>Cargas <span class="u">(m y kN)</span></h3><p class="nota0">x es la distancia horizontal desde A.</p><div class="lst">` + e.carga.lista.map((q) => `<div class="row${editor.sel === q.id ? ' sel' : ''}" data-id="${q.id}"><span class="nm">${nom[q.id]}</span><label class="fld"><span class="ul">x</span>${inp('x:' + q.id, q.x, `Posición de ${nom[q.id]}, en metros`)}</label><label class="fld"><span class="ul">P</span>${inp('P:' + q.id, q.P, `Carga en ${nom[q.id]}, en kN`)}</label><button type="button" class="del" data-borrar="${q.id}" aria-label="Borrar la carga de ${nom[q.id]}" title="Borrar la carga"${e.carga.lista.length < 2 ? ' disabled' : ''}>${ICX}</button></div>`).join('') + '</div></div>';
+      h += `<div class="box"><h3>${_t('Cargas')} <span class="u">${_t('(m y kN)')}</span></h3><p class="nota0">${_t('x es la distancia horizontal desde A.')}</p><div class="lst">` + e.carga.lista.map((q) => `<div class="row${editor.sel === q.id ? ' sel' : ''}" data-id="${q.id}"><span class="nm">${nom[q.id]}</span><label class="fld"><span class="ul">x</span>${inp('x:' + q.id, q.x, _t`Posición de ${nom[q.id]}, en metros`)}</label><label class="fld"><span class="ul">P</span>${inp('P:' + q.id, q.P, _t`Carga en ${nom[q.id]}, en kN`)}</label><button type="button" class="del" data-borrar="${q.id}" aria-label="${_t`Borrar la carga de ${nom[q.id]}`}" title="${_t('Borrar la carga')}"${e.carga.lista.length < 2 ? ' disabled' : ''}>${ICX}</button></div>`).join('') + '</div></div>';
       const l = e.carga.lista, sel = d.tipo === 'flecha' ? d.punto : d.lado;
-      const ops = [...l.map((q) => [q.id, `Flecha de ${nom[q.id]}`]), ['izq', `Pendiente de ${nom.izq}${nom[l[0].id]}`], ['der', `Pendiente de ${nom[l[l.length - 1].id]}${nom.der}`]];
-      h += `<div class="box"><h3>Dato adicional</h3><div class="lst"><div class="row"><select data-k="datoTipo" aria-label="Qué se conoce del cable">${ops.map(([v, t]) => `<option value="${v}"${v === sel ? ' selected' : ''}>${t}</option>`).join('')}</select><label class="fld"><span class="ul">${d.tipo === 'flecha' ? `f<sub>${nom[d.punto]}</sub>` : 'tg α'}</span>${inp('dato', d.valor, 'Valor del dato', 7)}<span class="u">${d.tipo === 'flecha' ? 'm' : ''}</span></label><span class="nota">${d.tipo === 'flecha' ? 'Profundidad bajo la horizontal de A.' : d.lado === 'izq' ? 'Positiva si el tramo baja desde A.' : `Positiva si el tramo sube hacia ${nom.der}.`}</span></div></div></div>`;
+      const ops = [...l.map((q) => [q.id, _t`Flecha de ${nom[q.id]}`]), ['izq', _t`Pendiente de ${nom.izq}${nom[l[0].id]}`], ['der', _t`Pendiente de ${nom[l[l.length - 1].id]}${nom.der}`]];
+      h += `<div class="box"><h3>${_t('Dato adicional')}</h3><div class="lst"><div class="row"><select data-k="datoTipo" aria-label="${_t('Qué se conoce del cable')}">${ops.map(([v, t]) => `<option value="${v}"${v === sel ? ' selected' : ''}>${t}</option>`).join('')}</select><label class="fld"><span class="ul">${d.tipo === 'flecha' ? `f<sub>${nom[d.punto]}</sub>` : _t('tg') + ' α'}</span>${inp('dato', d.valor, _t('Valor del dato'), 7)}<span class="u">${d.tipo === 'flecha' ? 'm' : ''}</span></label><span class="nota">${d.tipo === 'flecha' ? _t('Profundidad bajo la horizontal de A.') : d.lado === 'izq' ? _t('Positiva si el tramo baja desde A.') : _t`Positiva si el tramo sube hacia ${nom.der}.`}</span></div></div></div>`;
     }
     $('listas').innerHTML = h;
     if (foco) { const f = document.querySelector(`.side [data-k="${CSS.escape(foco)}"]`); if (f && f !== document.activeElement) { f.focus({ preventScroll: true }); if (f.select) f.select(); } }
@@ -115,7 +115,7 @@
 
   function pintarTotales() {
     const e = hist.estado, total = e.carga.tipo === 'uniforme' ? e.carga.w * M.luz(e) : e.carga.lista.reduce((s, q) => s + q.P, 0);
-    $('rec').innerHTML = `<span>Luz: <b>${n(M.luz(e))} m</b></span><span>Carga total: <b>${n(total)} kN</b></span>`;
+    $('rec').innerHTML = `<span>${_t('Luz:')} <b>${n(M.luz(e))} m</b></span><span>${_t('Carga total:')} <b>${n(total)} kN</b></span>`;
   }
 
   // Valor de partida al cambiar de dato. Sale de la cuerda entre apoyos, nunca de la solución.
@@ -216,7 +216,7 @@
   // Un resultado tapado. Se ve desenfocado, como en Articuladas, pero lo que hay detrás es un texto de
   // relleno: el valor no está en la página hasta que se descubre.
   const RELLENO = { linea: '00,00·0,00 − 0,00·0,00 = 0', res: '00,00 kN' };
-  const tapa = (id, tipo, aviso) => `<button type="button" class="rv tapa" data-ver-item="${S.esc(id)}" title="Pulsa para verlo${aviso || ''}" aria-label="Oculto. Pulsa para verlo${aviso || ''}"><span aria-hidden="true">${RELLENO[tipo]}</span></button>`;
+  const tapa = (id, tipo, aviso) => `<button type="button" class="rv tapa" data-ver-item="${S.esc(id)}" title="${_t('Pulsa para verlo')}${aviso || ''}" aria-label="${_t('Oculto. Pulsa para verlo')}${aviso || ''}"><span aria-hidden="true">${RELLENO[tipo]}</span></button>`;
 
   function itemHTML(i, nom) {
     const lhs = `<span class="eql"${i.sigue ? ' style="visibility:hidden" aria-hidden="true"' : ''}>${i.lhs}</span>`;
@@ -228,10 +228,10 @@
   const boton = (g, v, t, on) => `<button type="button" data-op="${g}" data-v="${v}" aria-pressed="${on}">${t}</button>`;
   function opcionHTML(p, D) {
     const e = hist.estado, nom = M.nombres(e);
-    if (p.opcion === 'parte') return `<div class="seg" role="group" aria-label="Parte del cable que se estudia">${boton('parte', 'izq', 'Parte izquierda', D.parte === 'izq')}${boton('parte', 'der', 'Parte derecha', D.parte === 'der')}</div>`;
+    if (p.opcion === 'parte') return `<div class="seg" role="group" aria-label="${_t('Parte del cable que se estudia')}">${boton('parte', 'izq', _t('Parte izquierda'), D.parte === 'izq')}${boton('parte', 'der', _t('Parte derecha'), D.parte === 'der')}</div>`;
     if (p.opcion === 'comp') {
       const ids = e.carga.tipo === 'uniforme' ? ['izq', 'bajo', 'der'] : ['izq', ...e.carga.lista.map((q) => q.id), 'der'], k = p.comp.punto, medio = k > 0 && k < ids.length - 1;
-      return `<div class="opfila"><span class="t">Momentos en</span><div class="seg" role="group" aria-label="Punto donde se toman momentos">${ids.map((q, i) => boton('punto', q, nom[q], i === k)).join('')}</div>${medio ? `<div class="seg" role="group" aria-label="Parte del cable que se estudia">${boton('lado', 'izq', 'Parte izquierda', p.comp.parte === 'izq')}${boton('lado', 'der', 'Parte derecha', p.comp.parte === 'der')}</div>` : '<span class="t">todo el cable</span>'}</div>`;
+      return `<div class="opfila"><span class="t">${_t('Momentos en')}</span><div class="seg" role="group" aria-label="${_t('Punto donde se toman momentos')}">${ids.map((q, i) => boton('punto', q, nom[q], i === k)).join('')}</div>${medio ? `<div class="seg" role="group" aria-label="${_t('Parte del cable que se estudia')}">${boton('lado', 'izq', _t('Parte izquierda'), p.comp.parte === 'izq')}${boton('lado', 'der', _t('Parte derecha'), p.comp.parte === 'der')}</div>` : `<span class="t">${_t('todo el cable')}</span>`}</div>`;
     }
     return '';
   }
@@ -246,15 +246,15 @@
     const reac = fila('H', dos(v('H', r.H, ' kN'))) + fila(NOMBRE_MAG('Va', nom), dos(v('Va', r.Va, ' kN'))) + fila(NOMBRE_MAG('Vb', nom), dos(v('Vb', r.Vb, ' kN')));
     let forma, tramos;
     if (uni) {
-      forma = fila('x, de A a B', dos(v('xB', r.xB, ' m')));
-      tramos = [['izq', 'En A', 0], ['der', 'En C', 1]].map(([id, t, i]) => fila(t, `<td class="v">${v('T:' + id, r.valido && r.extremos[i].T, '')}</td><td class="v">${v('ang:' + id, r.valido && r.extremos[i].ang, '°')}</td>`)).join('');
+      forma = fila(_t('x, de A a B'), dos(v('xB', r.xB, ' m')));
+      tramos = ['izq', 'der'].map((id, i) => fila(nom[id], `<td class="v">${v('T:' + id, r.valido && r.extremos[i].T, '')}</td><td class="v">${v('ang:' + id, r.valido && r.extremos[i].ang, '°')}</td>`)).join('');
     } else {
       forma = e.carga.lista.filter((q) => !(e.dato.tipo === 'flecha' && e.dato.punto === q.id)).map((q) => fila(`f<sub>${nom[q.id]}</sub>`, dos(v('f:' + q.id, r.valido && r.prof(q.x), ' m')))).join('');
       const Tm = r.valido && r.tramos.every((t) => ver('T:' + t.id)) ? r.Tmax : null;
-      tramos = r.valido ? r.tramos.map((t) => `<tr${Tm !== null && Math.abs(t.T - Tm) < 1e-6 ? ' class="mx" title="Tracción máxima"' : ''}><td>${t.nombre}</td><td class="v">${v('T:' + t.id, t.T, '')}</td><td class="v">${v('ang:' + t.id, t.ang, '°')}</td></tr>`).join('') : '';
+      tramos = r.valido ? r.tramos.map((t) => `<tr${Tm !== null && Math.abs(t.T - Tm) < 1e-6 ? ` class="mx" title="${_t('Tracción máxima')}"` : ''}><td>${t.nombre}</td><td class="v">${v('T:' + t.id, t.T, '')}</td><td class="v">${v('ang:' + t.id, t.ang, '°')}</td></tr>`).join('') : '';
     }
-    $('enun').innerHTML = `<h3>Enunciado</h3><svg class="dib mini" viewBox="0 0 ${W} ${H}" role="img" aria-label="Enunciado: cable por determinar, con sus apoyos, sus cargas, el dato y las incógnitas">${Cable.pintar(e, r, nada, Object.assign({ W, H, fijo: true, ver: { cargas: true, cotas: true, reacciones: true, angulos: true } }, m))}</svg>
-<table class="tab tabi"><thead><tr><th>Incógnita</th><th class="v" colspan="2">Valor</th></tr></thead><tbody>${reac}${forma}</tbody>${tramos ? `<thead><tr><th>${uni ? 'Tracción' : 'Tramo'}</th><th class="v">T (kN)</th><th class="v">α</th></tr></thead><tbody>${tramos}</tbody>` : ''}</table>`;
+    $('enun').innerHTML = `<h3>${_t('Enunciado')}</h3><svg class="dib mini" viewBox="0 0 ${W} ${H}" role="img" aria-label="${_t('Enunciado: cable por determinar, con sus apoyos, sus cargas, el dato y las incógnitas')}">${Cable.pintar(e, r, nada, Object.assign({ W, H, fijo: true, ver: { cargas: true, cotas: true, reacciones: true, angulos: true } }, m))}</svg>
+<table class="tab tabi"><thead><tr><th>${_t('Incógnita')}</th><th class="v" colspan="2">${_t('Valor')}</th></tr></thead><tbody>${reac}${forma}</tbody>${tramos ? `<thead><tr><th>${uni ? _t('Tracción') : _t('Tramo')}</th><th class="v">T (kN)</th><th class="v">α</th></tr></thead><tbody>${tramos}</tbody>` : ''}</table>`;
   }
 
   function pintarPasos() {
@@ -269,16 +269,16 @@
     }
     const D = ultimo = pasosDe(), hechos = D.pasos.filter((p) => p.items.every((i) => ver(i.id))).length;
     $('prb').innerHTML = practica.ocultar
-      ? `<span class="prg"><b>${hechos}</b> de ${D.pasos.length} pasos descubiertos. Pulsa sobre cada ecuación o valor para verlo.</span><button type="button" class="btn" data-acc="sig"${hechos === D.pasos.length ? ' disabled' : ''}>Ver el paso siguiente</button><button type="button" class="btn" data-acc="todo"${hechos === D.pasos.length ? ' disabled' : ''}>Ver la solución</button><button type="button" class="btn" data-acc="reiniciar"${practica.empezada ? '' : ' disabled'}>Reiniciar la práctica</button>`
-      : '<span class="prg">Solución completa. Para practicar, oculta los resultados en la franja que hay sobre el dibujo.</span>';
+      ? `<span class="prg">${_t`<b>${hechos}</b> de ${D.pasos.length} pasos descubiertos. Pulsa sobre cada ecuación o valor para verlo.`}</span><button type="button" class="btn" data-acc="sig"${hechos === D.pasos.length ? ' disabled' : ''}>${_t('Ver el paso siguiente')}</button><button type="button" class="btn" data-acc="todo"${hechos === D.pasos.length ? ' disabled' : ''}>${_t('Ver la solución')}</button><button type="button" class="btn" data-acc="reiniciar"${practica.empezada ? '' : ' disabled'}>${_t('Reiniciar la práctica')}</button>`
+      : `<span class="prg">${_t('Solución completa. Para practicar, oculta los resultados en la franja que hay sobre el dibujo.')}</span>`;
     const mags = e.carga.tipo === 'uniforme' ? ['H', 'T:izq', 'T:der'] : ['H', ...r.tramos.map((t) => 'T:' + t.id)];
     $('pasos').innerHTML = D.pasos.map((p, k) => {
       const hecho = p.items.every((i) => ver(i.id)), pista = practica.pistas.has(p.id);
       const fig = Croquis.dibujar(e, r, p.figura, ver);
       const nota = p.nota ? (p.nota.id ? (ver(p.nota.id) ? p.nota.html : '') : p.nota) : '';
-      const bot = practica.ocultar && !hecho ? `<div class="pbot"><button type="button" class="btn mini" data-pista="${p.id}" aria-expanded="${pista}">Pista</button><button type="button" class="btn mini" data-paso="${p.id}">Ver paso</button></div>` : '';
+      const bot = practica.ocultar && !hecho ? `<div class="pbot"><button type="button" class="btn mini" data-pista="${p.id}" aria-expanded="${pista}">${_t('Pista')}</button><button type="button" class="btn mini" data-paso="${p.id}">${_t('Ver paso')}</button></div>` : '';
       return `<div class="paso conesq" id="paso-${p.id}"><div class="pasot"><div class="eqcab"><h4>${k + 1}. ${p.titulo}</h4>${bot}</div><p class="eqn">${p.texto}</p>${p.opcion ? opcionHTML(p, D) : ''}${pista && !hecho ? `<p class="pista"><b>Pista.</b> ${p.pista}</p>` : ''}${p.items.map((i) => itemHTML(i, nom)).join('')}${nota ? `<p class="eqn nt">${nota}</p>` : ''}</div>${fig ? `<figure class="pasof">${fig}</figure>` : ''}</div>`;
-    }).join('') + (mags.every(ver) ? `<div class="paso conesq" id="paso-poligono"><div class="pasot"><h4>Polígono de fuerzas</h4><p class="eqn">Todas las tracciones, a la misma escala y desde el mismo punto. Comparten la horizontal H, y al pasar de un tramo al siguiente la vertical cambia en el valor de la carga. Cuanto más inclinado es un tramo, mayor es su tracción.</p></div><figure class="pasof">${Croquis.poligono(e, r)}</figure></div>` : '');
+    }).join('') + (mags.every(ver) ? `<div class="paso conesq" id="paso-poligono"><div class="pasot"><h4>${_t('Polígono de fuerzas')}</h4><p class="eqn">${_t('Todas las tracciones, a la misma escala y desde el mismo punto. Comparten la horizontal H, y al pasar de un tramo al siguiente la vertical cambia en el valor de la carga. Cuanto más inclinado es un tramo, mayor es su tracción.')}</p></div><figure class="pasof">${Croquis.poligono(e, r)}</figure></div>` : '');
   }
 
   // Tras descubrir algo se repinta todo y el foco pasa al siguiente resultado tapado.
@@ -319,20 +319,20 @@
     const o = practica.ocultar;
     $('ocultar').setAttribute('aria-pressed', !o);
     $('ocultar').classList.toggle('visto', !o);
-    $('oct').textContent = o ? 'Resultados ocultos' : 'Resultados visibles';
-    $('och').textContent = o ? 'Resuelve a mano primero.' : 'Solución completa.';
-    $('ocp').textContent = o ? 'Pulsa para mostrarlos' : 'Pulsa para ocultarlos';
+    $('oct').textContent = o ? _t('Resultados ocultos') : _t('Resultados visibles');
+    $('och').textContent = o ? _t('Resuelve a mano primero.') : _t('Solución completa.');
+    $('ocp').textContent = o ? _t('Pulsa para mostrarlos') : _t('Pulsa para ocultarlos');
   }
   $('ocultar').addEventListener('click', () => { practica.ocultar = !practica.ocultar; avisar(''); pintarTodo(); });
 
   /* ---------- 3. familia ---------- */
   function pintarFamilia() {
     const e = hist.estado, r = resultado(), el = $('familia');
-    if (!r.valido) { el.innerHTML = '<p class="vacia">Disponible cuando el cable tenga solución.</p>'; return; }
-    if (!ver('H') || !Practica.forma(e, r, ver).completa) { el.innerHTML = '<p class="vacia">Este apartado enseña la forma del cable, así que se abre cuando hayas descubierto H y todas las flechas en el apartado 2.</p>'; return; }
-    el.innerHTML = `<p class="eqn">Con las mismas cargas y los mismos apoyos hay infinitos cables en equilibrio, uno para cada valor de H. El dato del enunciado elige uno, que queda a trazos. Mueve H y observa cómo cambian las reacciones, la flecha y la tracción de cada tramo. El cable es más grueso donde la tracción es mayor, y en verde se destaca la máxima.</p>
-<figure class="famf" id="famf"></figure>
-<div class="famt" id="famt"><div class="famc"><label class="famh" for="hr"><span class="famn"><b>Tracción horizontal</b><br><b>H</b> = <span class="num" id="hv"></span></span><span class="famr"><input type="range" id="hr" min="-100" max="100" step="1" value="${Math.round(Math.log2(factor) * 100)}"></span><span class="famx"><span>H menor: el cable cuelga más</span><span>H mayor: el cable cuelga menos</span></span></label><button type="button" class="btn mini" id="h0">Volver al ejercicio</button></div><figure id="fhf"></figure><figure id="fba"></figure></div>
+    if (!r.valido) { el.innerHTML = `<p class="vacia">${_t('Disponible cuando el cable tenga solución.')}</p>`; return; }
+    if (!ver('H') || !Practica.forma(e, r, ver).completa) { el.innerHTML = `<p class="vacia">${_t('Este apartado enseña la forma del cable, así que se abre cuando hayas descubierto H y todas las flechas en el apartado 2.')}</p>`; return; }
+    el.innerHTML = `<p class="eqn">${_t('Con las mismas cargas y los mismos apoyos hay infinitos cables en equilibrio, uno para cada valor de H. El dato del enunciado elige uno, que queda a trazos. Mueve H y observa cómo cambian las reacciones, la flecha y la tracción de cada tramo. El cable es más grueso donde la tracción es mayor, y en verde se destaca la máxima.')}</p>
+<div class="famd"><div class="famc"><label class="famh" for="hr"><span class="famn"><b>${_t('Tracción horizontal')}</b><br><b>H</b> = <span class="num" id="hv"></span></span><span class="famr"><input type="range" id="hr" min="-100" max="100" step="1" value="${Math.round(Math.log2(factor) * 100)}"></span><span class="famx"><span>${_t('H menor: más flecha')}</span><span>${_t('H mayor: menos flecha')}</span></span></label><button type="button" class="btn mini" id="h0">${_t('Volver al ejercicio')}</button></div><figure class="famf" id="famf"></figure></div>
+<div class="famt" id="famt"><figure id="fhf"></figure><figure id="fba"></figure></div>
 <p class="eqn">${notaFamilia(e)}</p>`;
     pintarFamiliaVivo();
     $('hr').addEventListener('input', () => { factor = 2 ** ($('hr').value / 100); pintarFamiliaVivo(); });
@@ -342,8 +342,12 @@
 
   function notaFamilia(e) {
     const nom = M.nombres(e), nivel = Math.abs(M.desnivel(e)) < 1e-9;
-    const E = Croquis.estadoFamilia(e, resultado(), 1), f = `${nivel ? 'f' : 'f′'}${E.punto ? `<sub>${E.punto}</sub>` : ''}`, en = E.punto || 'el centro de la luz';
-    return `${nivel ? `${f} es la flecha en ${en}.` : `${f} es la flecha en ${en} medida desde la recta que une los apoyos. No es la del enunciado, que se mide desde la horizontal de ${nom.izq}.`} H · ${f} es el momento flector, en ${E.punto ? 'ese punto' : 'esa sección'}, de una viga biapoyada con la misma luz y las mismas cargas: por eso no cambia, y con la mitad de flecha la tracción H es el doble. ${nivel ? `Con los apoyos a la misma altura, ${nom.izq}<sub>y</sub> y ${nom.der}<sub>y</sub> tampoco cambian: solo varía la horizontal.` : `Con los apoyos a distinta altura, ${nom.izq}<sub>y</sub> y ${nom.der}<sub>y</sub> también cambian, porque H da momento, pero su suma es siempre la carga total.`}`;
+    const E = Croquis.estadoFamilia(e, resultado(), 1), f = `${nivel ? 'f' : 'f′'}${E.punto ? `<sub>${E.punto}</sub>` : ''}`, en = E.punto || _t('el centro de la luz');
+    return [
+      nivel ? _t`${f} es la flecha en ${en}.` : _t`${f} es la flecha en ${en} medida desde la recta que une los apoyos. No es la del enunciado, que se mide desde la horizontal de ${nom.izq}.`,
+      _t`H · ${f} es el momento flector, en ${E.punto ? _t('ese punto') : _t('esa sección')}, de una viga biapoyada con la misma luz y las mismas cargas: por eso no cambia, y con la mitad de flecha la tracción H es el doble.`,
+      nivel ? _t`Con los apoyos a la misma altura, ${nom.izq}<sub>y</sub> y ${nom.der}<sub>y</sub> tampoco cambian: solo varía la horizontal.` : _t`Con los apoyos a distinta altura, ${nom.izq}<sub>y</sub> y ${nom.der}<sub>y</sub> también cambian, porque H genera momento, pero su suma es siempre la carga total.`
+    ].join(' ');
   }
 
   function pintarFamiliaVivo() {
@@ -351,27 +355,32 @@
     $('hr').setAttribute('aria-valuetext', `H = ${n(r.H * factor)} kN`);
     $('famf').innerHTML = Croquis.familia(e, r, factor, $('famf').clientWidth < 560, $('famf').clientWidth);
     $('hv').textContent = `${n(r.H * factor)} kN`;
-    const ancho = Math.min(600, Math.max(290, $('fhf').clientWidth)), alto = matchMedia('(min-width: 760px)').matches ? 310 : 238;
+    const ancho = Math.min(640, Math.max(290, $('fhf').clientWidth)), alto = matchMedia('(min-width: 760px)').matches ? 310 : 238;
     $('fhf').innerHTML = Croquis.familiaHf(e, r, factor, ancho, alto);
     $('fba').innerHTML = Croquis.familiaBarras(e, r, factor, ancho, alto);
   }
 
   /* ---------- controles generales ---------- */
-  (function ejemplos() {
-    const g = {};
+  // La lista: los ejemplos, por grupos, y al final «Mis cables».
+  function pintarLista() {
+    const g = {}, sel = $('ejemplo');
     Ejercicios.forEach((q) => { (g[q.grupo] = g[q.grupo] || []).push(q); });
-    $('ejemplo').innerHTML = Object.keys(g).map((k) => `<optgroup label="${k}">${g[k].map((q) => `<option value="${q.id}">${q.nombre}</option>`).join('')}</optgroup>`).join('') + '<option value="" hidden>Cable propio</option>';
-  })();
+    sel.innerHTML = Object.keys(g).map((k) => `<optgroup label="${_t(k)}">${g[k].map((q) => `<option value="${q.id}">${_t(q.nombre)}</option>`).join('')}</optgroup>`).join('') + (app.panel ? app.panel.opciones() : '') + `<option value="" hidden>${_t('Cable propio')}</option>`;
+    sel.value = ej ? ej.ej.id : '';
+  }
 
-  function abrir(datos, ejemplo) {
-    const e = M.crear(datos);
+  // Sustituye el cable actual, en un paso que se puede deshacer.
+  function abrirEstado(e, x) {
+    const base = x && Ejercicios.find((q) => q.id === x.ejemplo);
     editor.sel = null; editor.vista = null;
-    practica.opciones.parte = null; practica.opciones.comp = {};
-    ej = ejemplo ? { ej: ejemplo, clave: clave(e) } : null;
+    practica.opciones.parte = (x && x.parte) || null; practica.opciones.comp = {};
+    if (x && x.ocultar !== undefined) practica.ocultar = x.ocultar;
+    ej = base ? { ej: base, clave: clave(M.crear(base.datos)) } : null;
     hist.aplicar((s) => { Object.assign(s, e); return {}; });
     alCambiar(false);
   }
-  $('ejemplo').addEventListener('change', () => { const q = Ejercicios.find((a) => a.id === $('ejemplo').value); if (q) abrir(q.datos, q); });
+  const abrir = (datos, id) => { if (app.panel) app.panel.normal(); abrirEstado(M.crear(datos), { ejemplo: id }); };
+  $('ejemplo').addEventListener('change', () => { const v = $('ejemplo').value, q = Ejercicios.find((a) => a.id === v); if (q) abrir(q.datos, q.id); else if (v.startsWith('u:')) app.panel.cargar(+v.slice(2)); });
   $('nuevo').addEventListener('click', () => abrir({ L: 10, cargas: [[4, 10]], flecha: [0, 2] }, null));
   $('bhelp').addEventListener('click', () => { const h = $('help'); h.hidden = !h.hidden; $('bhelp').setAttribute('aria-expanded', !h.hidden); });
   $('undo').addEventListener('click', () => mover('deshacer'));
@@ -396,16 +405,21 @@
     // la elección va en un atributo propio: el visor que aloja la página puede fijar data-theme por su cuenta
     let elegido = null;
     const oscuro = () => { const t = elegido || root.dataset.theme; return t ? t === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches; };
-    const pintar = () => { const d = oscuro(); root.dataset.tema = d ? 'dark' : 'light'; b.querySelector('span').textContent = d ? 'Modo claro' : 'Modo oscuro'; b.querySelector('svg').innerHTML = d ? sol : luna; b.setAttribute('aria-pressed', d); };
+    const pintar = () => { const d = oscuro(); root.dataset.tema = d ? 'dark' : 'light'; b.querySelector('span').textContent = d ? _t('Modo claro') : _t('Modo oscuro'); b.querySelector('svg').innerHTML = d ? sol : luna; b.setAttribute('aria-pressed', d); };
     try { const t = localStorage.getItem('cables-tema'); if (t === 'dark' || t === 'light') elegido = t; } catch (_) { /* sin almacenamiento */ }
     pintar();
     matchMedia('(prefers-color-scheme: dark)').addEventListener('change', pintar);
     new MutationObserver(pintar).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
+    I18n.alCambiar(pintar);
     b.addEventListener('click', () => { const t = oscuro() ? 'light' : 'dark'; elegido = t; try { localStorage.setItem('cables-tema', t); } catch (_) { /* sin almacenamiento */ } pintar(); });
   })();
 
   raiz.EC.app = Object.assign(app, { editor });
   practica.abrir(clave(hist.estado));
-  $('ejemplo').value = ej.ej.id;
-  pintarTodo();
+  // Cambiar de idioma solo vuelve a escribir los textos: ni el cable, ni la práctica, ni el historial cambian.
+  I18n.montarSelector();
+  I18n.pintar();
+  const idioma = () => { $('teoria-c').innerHTML = Teoria.html(); pintarLista(); pintarTodo(); document.querySelectorAll('#paso option').forEach((o) => { o.textContent = `${S.numCorto(+o.value)} m`; }); };
+  I18n.alCambiar(() => { avisar(''); idioma(); });
+  idioma();
 })(window);

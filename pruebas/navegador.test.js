@@ -2,16 +2,16 @@
 'use strict';
 const path = require('path'), assert = require('assert');
 let pw; try { pw = require('playwright'); } catch (_) { pw = require('/opt/node22/lib/node_modules/playwright'); }
-const url = 'file://' + path.resolve(__dirname, '../index.html'), cap = process.argv[2];
+const url = 'file://' + path.resolve(__dirname, '../index.html') + '?lang=' + (process.env.IDIOMA || 'es'), cap = process.argv[2];
 
 (async () => {
   const b = await pw.chromium.launch(), errores = [];
-  const abrir = async (op) => {
+  const abrir = async (op, idioma) => {
     const p = await b.newPage(op);
     p.setDefaultTimeout(5000);
     p.on('pageerror', (e) => errores.push(e.message));
     await p.route(/fonts\./, (r) => r.abort());
-    await p.goto(url);
+    await p.goto(idioma ? url.replace(/=\w+$/, '=' + idioma) : url);
     return p;
   };
   const ids = require('../datos/ejercicios.js').map((q) => q.id);
@@ -56,7 +56,7 @@ const url = 'file://' + path.resolve(__dirname, '../index.html'), cap = process.
   };
 
   const edicion = async () => {
-  const p = await abrir(escritorio), E = (f, a) => p.evaluate(f, a);
+  const p = await abrir(escritorio, 'es'), E = (f, a) => p.evaluate(f, a);
   // 2. Deshacer recupera la práctica.
   await p.selectOption('#ejemplo', 'p4');
   await p.click('[data-acc=reiniciar]').catch(() => {});
@@ -109,7 +109,7 @@ const url = 'file://' + path.resolve(__dirname, '../index.html'), cap = process.
   await p.selectOption('#ejemplo', 'e2');
 
   // 6. Cambiar dato y tipo de carga siempre deja un cable con solución; opciones de los pasos.
-  await p.selectOption('#ejemplo', 'd2');
+  await p.selectOption('#ejemplo', 'd3');
   for (const v of await p.locator('[data-k=datoTipo] option').evaluateAll((o) => o.map((q) => q.value))) { await p.selectOption('[data-k=datoTipo]', v); assert(await E(() => EC.app.resultado().valido), v); }
   await p.click('[data-tipo=uniforme]'); assert(await E(() => EC.app.resultado().valido));
   await p.click('[data-tipo=puntuales]'); await p.click('[data-anadir]'); assert.strictEqual(await E(() => EC.app.hist.estado.carga.lista.length), 2);
@@ -176,7 +176,7 @@ const url = 'file://' + path.resolve(__dirname, '../index.html'), cap = process.
   // 7. Anchos: sin desplazamiento horizontal.
   const ancho = async (w) => {
     const m = await abrir({ viewport: { width: w, height: 800 }, hasTouch: w < 800 });
-    for (const id of ['p4', 'u1']) { await m.selectOption('#ejemplo', id); await m.click('#ocultar'); assert(await m.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `ancho ${w}`); if (cap && w === 390) await m.screenshot({ path: `${cap}/movil-${id}.png`, fullPage: true }); await m.click('#ocultar'); }
+    for (const id of ['p4', 'u0']) { await m.selectOption('#ejemplo', id); await m.click('#ocultar'); assert(await m.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `ancho ${w}`); if (cap && w === 390) await m.screenshot({ path: `${cap}/movil-${id}.png`, fullPage: true }); await m.click('#ocultar'); }
     await m.close();
   };
   // 8. Con el dedo, a tamaño de iPad: el punto dato se arrastra en vertical sin desplazar la página, y una cota se abre al tocarla.
@@ -194,7 +194,104 @@ const url = 'file://' + path.resolve(__dirname, '../index.html'), cap = process.
     await toque('touchStart', t.x + t.width / 2, t.y + t.height / 2); await toque('touchEnd'); await p.waitForTimeout(200);
     assert.strictEqual(await p.locator('.cotain').count(), 1);
   };
-  await Promise.all([ocultos(ids.slice(0, 7)), ocultos(ids.slice(7)), edicion(), dedo(), ...[360, 390, 768, 1024, 1440].map(ancho)]);
+  // 9. Movimiento: arrastres y valores al azar. Tras cada uno, el cable tiene solución, el dibujo
+  //    coincide con lo calculado (menos de 0,1 px), el equilibrio se cumple y la tabla dice lo mismo.
+  let peorPx = 0, peorEq = 0, movs = 0;
+  const comprobarDibujo = () => {
+    const { app, Svg, Modelo } = EC, e = app.hist.estado, r = app.resultado(), m = app.editor.m, uni = e.carga.tipo === 'uniforme';
+    if (!r.valido) return { mal: 'sin solución' };
+    const f = (x) => { if (uni) return e.dato.valor - e.carga.w * (x - r.xB) ** 2 / (2 * r.H); const j = r.puntos.findIndex((q, k) => k && q.x >= x), i = j < 0 ? r.puntos.length - 1 : j, a = r.puntos[i - 1], b = r.puntos[i]; return a.f + (b.f - a.f) * (x - a.x) / (b.x - a.x); };
+    let px = 0;
+    const l = [...document.querySelectorAll('#sv line.cab')];
+    l.forEach((q) => [['x1', 'y1'], ['x2', 'y2']].forEach(([a, b]) => { const x = (q.getAttribute(a) - m.ox) / m.k; const pte = (f(x + 1e-6) - f(x - 1e-6)) / 2e-6; px = Math.max(px, Math.abs(q.getAttribute(b) - m.oy - f(x) * m.k) / Math.hypot(1, uni ? pte : 0)); }));
+    const xs = l.flatMap((q) => [+q.getAttribute('x1'), +q.getAttribute('x2')]);
+    const falta = !l.length || Math.abs(Math.min(...xs) - m.ox) > 0.1 || Math.abs(Math.max(...xs) - m.ox - Modelo.luz(e) * m.k) > 0.1;
+    const total = uni ? e.carga.w * Modelo.luz(e) : e.carga.lista.reduce((a, q) => a + q.P, 0);
+    const eq = Math.max(Math.abs(r.Va + r.Vb - total), ...(uni ? [] : r.tramos.slice(1).map((t, i) => Math.abs(r.tramos[i].V - t.V - e.carga.lista[i].P)))) / Math.max(total, r.Tmax);
+    const dato = e.dato.tipo === 'flecha' ? Math.abs(r.puntos.find((q) => q.id === e.dato.punto).f - e.dato.valor) : 0;
+    const tabla = document.getElementById('enun').textContent;
+    const noDicho = [r.H, r.Tmax].filter((v) => !tabla.includes(Svg.num(v)));
+    return { px, eq, mal: falta ? 'el cable dibujado no va de apoyo a apoyo' : dato > 1e-9 ? 'no cumple el dato' : noDicho.length && !app.editor.arr ? 'la tabla no dice ' + noDicho : /NaN|undefined|Infinity/.test(document.getElementById('sv').innerHTML) ? 'NaN' : '' };
+  };
+  const movimiento = async (lista, semilla, veces) => {
+    const p = await abrir(escritorio), E = (f, a) => p.evaluate(f, a);
+    let s = semilla;
+    const az = (a, b) => { s = (s * 16807) % 2147483647; return a + (b - a) * s / 2147483647; };
+    for (const id of lista) {
+      await p.selectOption('#ejemplo', id);
+      if (await p.locator('.tapa').count()) await p.click('#ocultar');
+      await E(() => document.getElementById('sv').scrollIntoView({ block: 'center', behavior: 'instant' }));
+      const ini = await E(() => JSON.stringify(EC.app.hist.estado));
+      for (let i = 0; i < veces; i += 1) {
+        const antes = await E(() => JSON.stringify(EC.app.hist.estado));
+        if (i % 3 === 2) {
+          const c = await E(() => [...document.querySelectorAll('#listas input[data-k]')].map((q) => q.dataset.k)), k = c[Math.floor(az(0, c.length - 0.01))];
+          const v = k === 'L' ? az(5, 60) : k === 'dy' ? az(-8, 8) : k === 'dato' ? az(-1, 12) : az(0.5, 30);
+          await p.fill(`[data-k="${k}"]`, v.toFixed(2).replace('.', i % 2 ? ',' : '.')); await p.press(`[data-k="${k}"]`, 'Enter'); await p.waitForTimeout(20);
+        } else {
+          const h = await E(() => [...document.querySelectorAll('#sv [data-carga], #sv [data-apoyo], #sv [data-dato]')].map((q) => { const c = q.getBoundingClientRect(); return [c.x + c.width / 2, c.y + 12]; })), [x, y] = h[Math.floor(az(0, h.length - 0.01))];
+          await p.mouse.move(x, y); await p.mouse.down(); await p.mouse.move(x + az(-150, 150), y + az(-120, 120), { steps: 3 });
+          const q = await E(comprobarDibujo); assert(!q.mal && q.px < 0.1, `${id}, mientras se arrastra: ${q.mal} ${q.px} px`); peorPx = Math.max(peorPx, q.px);
+          await p.mouse.up();
+        }
+        const q = await E(comprobarDibujo);
+        assert(!q.mal && q.px < 0.1 && q.eq < 1e-9, `${id}, movimiento ${i}: ${q.mal} ${q.px} px, ${q.eq}, desde ${antes}`);
+        peorPx = Math.max(peorPx, q.px); peorEq = Math.max(peorEq, q.eq); movs += 1;
+      }
+      for (let i = 0; i < 2 * veces && await E(() => JSON.stringify(EC.app.hist.estado)) !== ini; i += 1) await p.click('#undo');
+      assert.strictEqual(await E(() => JSON.stringify(EC.app.hist.estado)), ini, `${id}: deshacer no vuelve al principio`);
+    }
+    await p.close();
+  };
+
+  // 10. Idiomas, «Mis cables», exportar, importar y PDF.
+  const archivos = async () => {
+    const p = await abrir(escritorio, 'es'), E = (f, a) => p.evaluate(f, a), msg = () => p.textContent('#bmsg');
+    const est = () => E(() => JSON.stringify(EC.Archivos.aCable(EC.app.hist.estado)));
+    // el idioma cambia los textos y nada más
+    await p.selectOption('#ejemplo', 'p4'); await p.click('[data-acc=sig]');
+    const antes = await est(), tapas = await p.locator('.tapa').count(), sin = {};
+    for (const l of ['en', 'gl', 'es']) {
+      await p.click(`#lsw [data-lang=${l}]`);
+      assert.strictEqual(await E(() => document.documentElement.lang), l);
+      assert.deepStrictEqual([await est(), await p.locator('.tapa').count(), await p.inputValue('#ejemplo')], [antes, tapas, 'p4']);
+      sin[l] = await E(() => [document.title, document.querySelector('h1').textContent, document.getElementById('teoria-c').textContent.length, document.getElementById('listas').textContent, document.querySelector('[data-k=L]').value].join('|'));
+      assert.strictEqual(await p.inputValue('[data-k=L]'), l === 'en' ? '27.00' : '27,00');
+      if (l !== 'es') {
+        // ningún texto visible se queda en castellano
+        const quedan = await E((x) => { const D = EC.IDIOMAS_DIC[x], it = document.createTreeWalker(document.body, 4), o = []; for (let n = it.nextNode(); n; n = it.nextNode()) { const t = n.nodeValue.replace(/\s+/g, ' ').trim(); if (t && !n.parentElement.closest('script, style') && D[t] !== undefined && D[t] !== t && !Object.values(D).includes(t)) o.push(t); } return o; }, l);
+        assert.deepStrictEqual(quedan, [], l);
+      }
+    }
+    assert(sin.es !== sin.gl && sin.gl !== sin.en);
+    // guardar, sobrescribir, abrir, borrar
+    await p.click('#mssave'); assert(/nombre/.test(await msg()));
+    await p.fill('#msname', 'Mi cable'); await p.click('#mssave'); assert(/Guardado/.test(await msg()));
+    assert(await E(() => [...document.querySelectorAll('#ejemplo option')].some((o) => o.value === 'u:0' && /Mi cable · 3 cargas/.test(o.textContent))));
+    await p.fill('[data-k="L"]', '30'); await p.press('[data-k="L"]', 'Enter'); await p.waitForTimeout(30);
+    const otro = await est(); assert(otro !== antes);
+    await p.click('#mssave'); assert(await p.isVisible('#mscf')); await p.click('#msno');
+    await p.selectOption('#ejemplo', 'u:0'); assert.strictEqual(await est(), antes); assert.strictEqual(await p.inputValue('#msname'), 'Mi cable');
+    await p.click('#undo'); assert.strictEqual(await est(), otro);
+    await p.click('#mssave'); await p.click('#msyes'); assert(/Actualizado/.test(await msg()));
+    await p.selectOption('#ejemplo', 'u2'); await p.selectOption('#ejemplo', 'u:0'); assert.strictEqual(await est(), otro);
+    // cada ejemplo, exportado en un idioma y abierto en otro
+    const vuelta = await E(() => { const A = EC.Archivos, o = []; EC.Ejercicios.forEach((q, i) => { const l = ['es', 'gl', 'en']; EC.I18n.setLang(l[i % 3]); const t = A.textoCable(EC.Modelo.crear(q.datos), { ejemplo: q.id, ocultar: true }, 'x'); EC.I18n.setLang(l[(i + 1) % 3]); EC.Panel.importar('x.json', t); if (JSON.stringify(A.aCable(EC.app.hist.estado)) !== JSON.stringify(A.aCable(EC.Modelo.crear(q.datos))) || EC.app.ejemplo().ej.id !== q.id || !EC.app.practica.ocultar) o.push(q.id); }); EC.I18n.setLang('es'); return o; });
+    assert.deepStrictEqual(vuelta, []);
+    const v0 = await est(); await E(() => EC.Panel.importar('malo.json', '{"app":"estructuras-articuladas","v":1}')); assert(/otra aplicación/.test(await msg())); assert.strictEqual(await est(), v0);
+    // PDF de cada ejemplo, en los tres idiomas: válido, y al terminar la práctica sigue como estaba
+    const pdf = await E(() => { const o = []; EC.Ejercicios.forEach((q) => ['es', 'gl', 'en'].forEach((l) => { EC.I18n.setLang(l); EC.Panel.importar('x', EC.Archivos.textoCable(EC.Modelo.crear(q.datos), { ejemplo: q.id, ocultar: true }, '')); const n = document.querySelectorAll('.tapa').length; [{}, { R: 1, G: 1, T: 1 }].forEach((s) => { const d = EC.Panel.componer(s), t = typeof d.bytes === 'string' ? d.bytes.slice(0, 5) : String.fromCharCode(...new Uint8Array(d.bytes).slice(0, 5)); if (t !== '%PDF-' || (Object.keys(s).length ? d.paginas < 3 : d.paginas !== 1)) o.push([q.id, l, d.paginas, t]); }); if (document.querySelectorAll('.tapa').length !== n || !n) o.push([q.id, l, 'tapas']); })); EC.I18n.setLang('es'); return o; });
+    assert.deepStrictEqual(pdf, []);
+    if (!process.env.NAV) {
+      const baja = async (x) => { await p.click('#msexp'); const d = p.waitForEvent('download'); await p.click(`[data-x=${x}]`); return (await d).path(); };
+      const uno = await baja('one'), todos = await baja('json'), a = await est();
+      await p.selectOption('#ejemplo', 'u:0'); await p.click('#msdel'); await p.click('#msdyes'); assert(!(await E(() => EC.Archivos.leerGuardados(localStorage.getItem(EC.Archivos.CLAVE)).length)));
+      await p.setInputFiles('#msimp', todos); await p.waitForTimeout(100); assert.strictEqual(await p.locator('#ejemplo option[value="u:0"]').count(), 1);
+      await p.setInputFiles('#msimp', uno); await p.waitForTimeout(100); assert.strictEqual(await est(), a);
+    }
+    await p.close();
+  };
+  await Promise.all([ocultos(ids.slice(0, 6)), ocultos(ids.slice(6)), edicion(), dedo(), archivos(), movimiento(ids.slice(0, 6), 5, 8), movimiento(ids.slice(6), 9, 8), ...[360, 390, 768, 1024, 1440].map(ancho)]);
   if (cap) {
     const q = await abrir({ viewport: { width: 1440, height: 1000 }, colorScheme: 'dark' });
     await q.selectOption('#ejemplo', 'p4'); await q.click('#ocultar'); await q.addStyleTag({ content: '.gie{position:static!important}' });
@@ -202,5 +299,5 @@ const url = 'file://' + path.resolve(__dirname, '../index.html'), cap = process.
   }
   assert.deepStrictEqual(errores, []);
   await b.close();
-  console.log(`correcto: ${ids.length} ejercicios sin fugas, edición, deshacer, anchos`);
+  console.log(`correcto: ${ids.length} ejercicios sin fugas, edición, deshacer, anchos, archivos; ${movs} movimientos: dibujo a menos de ${peorPx.toFixed(3)} px, equilibrio con error ${(100 * peorEq).toExponential(1)} %`);
 })().catch((e) => { console.error(e); process.exit(1); });

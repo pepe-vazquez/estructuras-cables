@@ -12,7 +12,7 @@
   const S = EC.Svg || require('../comun/svg.js');
   const M = EC.Modelo || require('../modelo.js');
   const Pr = EC.Practica || require('../didactica/practica.js');
-  const r2 = S.r2, n = (v) => S.num(v, 2);
+  const _t = S.t, r2 = S.r2, n = (v) => S.num(v, 2);
   const sub = (a, b) => `${a}<tspan class="sub" dy="3">${b}</tspan><tspan dy="-3">\u200b</tspan>`;
   const ln = (x1, y1, x2, y2, cls) => `<line x1="${r2(x1)}" y1="${r2(y1)}" x2="${r2(x2)}" y2="${r2(y2)}" class="${cls}"/>`;
   const poli = (p, cls) => `<polyline points="${p.map(([x, y]) => r2(x) + ',' + r2(y)).join(' ')}" class="${cls}"/>`;
@@ -139,8 +139,8 @@
         g += an.arco;
         const hueco = an.cand.map(([u, w]) => [u - s * 6, w]).find(([u, w]) => L.libre(u - 4, w - 9, u + 4, w + 2));
         if (hueco) et += L.poner([hueco], 'α', 'cr-ctt', 11);
-        et += L.poner([[xb + s * 20, y - lv / 2 + 4], [xb + s * 24, y - lv / 2 + 14]], 'sen α', 'cr-legt', 10.5);
-        et += L.poner([[(x + xb) / 2, yb - 5], [(x + xb) / 2 + s * 4, yb - 14]], 'cos α', 'cr-legt', 10.5);
+        et += L.poner([[xb + s * 20, y - lv / 2 + 4], [xb + s * 24, y - lv / 2 + 14]], _t('sen α'), 'cr-legt', 10.5);
+        et += L.poner([[(x + xb) / 2, yb - 5], [(x + xb) / 2 + s * 4, yb - 14]], _t('cos α'), 'cr-legt', 10.5);
       }
       if (abajo) fuerza(x, y - 42, x, y - 8, sub(N, 'y'), v, r[v]); else fuerza(x, y - (fig.proyecta ? 5 : 6), x, y - (fig.proyecta ? lv : 42), sub(N, 'y'), v, r[v]);
       fuerza(x + 6 * s, y, x + (fig.proyecta ? lh : 42) * s, y, fig.proyecta ? sub(N, 'x') : 'H', 'H', r.H);
@@ -201,9 +201,9 @@
     if (enO) g += monigote(X(enO.x), Y(enO.f), fig.corte === 'der' || (!fig.corte && fig.O === 0) ? (fig.corte ? 'l' : 'r') : fig.corte === 'izq' ? 'r' : fig.O === ult ? 'l' : 'b');
     if (fig.corte) {
       const x = fig.corte === 'der' ? (X(x1) + X(L0)) / 2 : (X(0) + X(x0)) / 2;
-      et += L.poner([[x, Y(f1) + 30], [x, Y(f1) + 46], [x, Y(f0) - 14]], 'parte separada', 'cr-sep', 11);
+      et += L.poner([[x, Y(f1) + 30], [x, Y(f1) + 46], [x, Y(f0) - 14]], _t('parte separada'), 'cr-sep', 11);
     }
-    return svg(W, r2(H), `${fig.corte ? 'Parte del cable aislada' : 'Cable aislado'} con sus cargas y sus fuerzas${enO ? `, momentos en ${nom[enO.id]}` : ''}`, g + et);
+    return svg(W, r2(H), _t`${fig.corte ? _t('Parte del cable aislada') : _t('Cable aislado')} con sus cargas y sus fuerzas${enO ? _t`, momentos en ${nom[enO.id]}` : ''}`, g + et);
   }
 
   /* ---------- equilibrio de un punto, con las proyecciones de cada tracción ----------
@@ -254,11 +254,11 @@
       const an = angulo(cx, cy, f.ux, f.uy, 26, 'nd-arc');
       g += an.arco; et += RT.poner(an.cand, f.ang, 'nd-arct', 10.5);
       const s = f.x > cx ? 1 : -1, arriba = f.y < cy ? -1 : 1, T = [0.5, 0.35, 0.65, 0.2, 0.8];
-      et += RT.poner([21, -21, 30].flatMap((d) => T.map((t) => [f.x + s * d, f.y + (cy - f.y) * t + 4])), 'sen α', `nd-legt ${f.cls}t`, 11);
-      et += RT.poner([[arriba < 0 ? -6 : 14], [arriba < 0 ? 14 : -6]].flatMap(([d]) => T.map((t) => [f.x + (cx - f.x) * t, f.y + d])), 'cos α', `nd-legt ${f.cls}t`, 11);
+      et += RT.poner([21, -21, 30].flatMap((d) => T.map((t) => [f.x + s * d, f.y + (cy - f.y) * t + 4])), _t('sen α'), `nd-legt ${f.cls}t`, 11);
+      et += RT.poner([[arriba < 0 ? -6 : 14], [arriba < 0 ? 14 : -6]].flatMap(([d]) => T.map((t) => [f.x + (cx - f.x) * t, f.y + d])), _t('cos α'), `nd-legt ${f.cls}t`, 11);
     });
     et += RT.poner([[cx - 15, cy - 9], [cx + 15, cy - 9], [cx + 15, cy + 20], [cx - 15, cy + 20], [cx - 26, cy + 14]], nombre, 'nd-nt', 15);
-    return `<svg class="nd-sk" viewBox="-40 -20 ${W + 80} ${H + 40}" role="img" aria-label="Equilibrio del punto ${nombre}, con las fuerzas y sus proyecciones">${g}<circle cx="${cx}" cy="${cy}" r="6" class="nd-n"/>${et}</svg>`;
+    return `<svg class="nd-sk" viewBox="-40 -20 ${W + 80} ${H + 40}" role="img" aria-label="${_t`Equilibrio del punto ${nombre}, con las fuerzas y sus proyecciones`}">${g}<circle cx="${cx}" cy="${cy}" r="6" class="nd-n"/>${et}</svg>`;
   }
 
   /* ---------- triángulos semejantes, opuestos por el vértice como en clase ---------- */
@@ -281,11 +281,11 @@
     g += txt(cx + s * (b + 6), cy + baja * h / 2 + 4, hs + (conocida && prev && a ? ` = ${n(Math.abs(t.df))}` : ''), 'nd-pt nd-ct', lado(s));
     const vis = visible('H'), Vis = apoyo ? visible(i === 0 ? 'Va' : 'Vb') : a;
     g += txt(cx - s * b / 2, cy + (baja > 0 ? 17 : -8), 'H' + (vis ? ` = ${n(r.H)}` : ''), 'nd-pt ' + (vis ? 'nd-kt' : 'nd-rt'));
-    g += txt(cx - s * (b + 6), cy - baja * h / 2 + 4, apoyo ? sub(nom[r.puntos[i].id], 'y') + (Vis ? ` = ${n(Math.abs(t.V))}` : '') : Vis ? n(Math.abs(t.V)) : 'T·sen α', 'nd-pt ' + (Vis ? 'nd-kt' : 'nd-rt'), lado(-s));
+    g += txt(cx - s * (b + 6), cy - baja * h / 2 + 4, apoyo ? sub(nom[r.puntos[i].id], 'y') + (Vis ? ` = ${n(Math.abs(t.V))}` : '') : Vis ? n(Math.abs(t.V)) : _t('T·sen α'), 'nd-pt ' + (Vis ? 'nd-kt' : 'nd-rt'), lado(-s));
     const T = visible('T:' + t.id);
     g += txt(cx - s * (b / 2 + 16), cy - baja * ((h * (b / 2 + 16)) / b + 12) + (baja > 0 ? 0 : 8), sub('T', t.nombre) + (T ? ` = ${n(t.T)}` : ''), 'nd-pt nd-ut', lado(s));
-    g += txt(cx + s * 60, cy + baja * (h + 24), 'tramo', 'nd-tt') + txt(cx - s * 60, cy - baja * (h + 24), 'fuerzas', 'nd-tt') + `<circle cx="${cx}" cy="${cy}" r="4" class="nd-n"/>` + txt(cx + s * 9, cy + (baja > 0 ? -10 : 22), nom[r.puntos[i].id], 'nd-nt');
-    return `<svg class="nd-sk" viewBox="-40 ${r2(cy - h - 44)} 320 ${r2(2 * h + 84)}" role="img" aria-label="Triángulo de fuerzas y triángulo del tramo ${t.nombre}, semejantes">${g}</svg>`;
+    g += txt(cx + s * 60, cy + baja * (h + 24), _t('tramo'), 'nd-tt') + txt(cx - s * 60, cy - baja * (h + 24), _t('fuerzas'), 'nd-tt') + `<circle cx="${cx}" cy="${cy}" r="4" class="nd-n"/>` + txt(cx + s * 9, cy + (baja > 0 ? -10 : 22), nom[r.puntos[i].id], 'nd-nt');
+    return `<svg class="nd-sk" viewBox="-40 ${r2(cy - h - 44)} 320 ${r2(2 * h + 84)}" role="img" aria-label="${_t`Triángulo de fuerzas y triángulo del tramo ${t.nombre}, semejantes`}">${g}</svg>`;
   }
 
   /* ---------- polígono de fuerzas: todos los triángulos comparten H ---------- */
@@ -308,7 +308,7 @@
     });
     et += L.poner([[x0 - 40, y0 + 4]], `H = ${n(r.H)}`, 'cr-kt');
     g += `<circle cx="${r2(x0)}" cy="${r2(y0)}" r="3" class="cr-ctp"/>`;
-    return svg(W, r2(H), 'Polígono de fuerzas: los triángulos de todos los tramos comparten H', g + et);
+    return svg(W, r2(H), _t('Polígono de fuerzas: los triángulos de todos los tramos comparten H'), g + et);
   }
 
   // Las dos parábolas que cumplen las alturas de los apoyos.
@@ -321,8 +321,8 @@
     let g = ln(20, Y(0), W - 20, Y(0), 'cr-ct');
     g += poli(cur(otra, xs[0], xs[1]), 'cab esq') + poli(cur(x, 0, L), 'cab');
     [[0, ya, 'A'], [L, yc, 'C']].forEach(([s, h, t]) => { g += `<circle cx="${r2(X(s))}" cy="${r2(Y(h))}" r="4.5" class="cr-n"/>` + S.texto(X(s), Y(h) - 10, t, 'cr-nt', 'middle'); });
-    [[x, 'B', 'cr-kt'], [otra, 'vértice descartado', 'cr-nt']].forEach(([s, t, k]) => { const px = X(s); g += `<circle cx="${r2(px)}" cy="${r2(Y(0))}" r="3" class="cr-ctp"/>` + S.texto(Math.min(W - 60, Math.max(60, px)), Y(0) + 17, t, k, 'middle'); });
-    return svg(W, 190, 'Las dos parábolas que pasan por A y por C: una con el vértice dentro del vano y otra con el vértice fuera', g);
+    [[x, 'B', 'cr-kt'], [otra, _t('vértice descartado'), 'cr-nt']].forEach(([s, t, k]) => { const px = X(s); g += `<circle cx="${r2(px)}" cy="${r2(Y(0))}" r="3" class="cr-ctp"/>` + S.texto(Math.min(W - 60, Math.max(60, px)), Y(0) + 17, t, k, 'middle'); });
+    return svg(W, 190, _t('Las dos parábolas que pasan por A y por C: una con el vértice dentro del vano y otra con el vértice fuera'), g);
   }
 
   function trozo() {
@@ -334,7 +334,7 @@
     g += S.flecha((x0 + x1) / 2, 84, (x0 + x1) / 2, 142, 'cr-l', 10) + S.texto((x0 + x1) / 2 - 8, 94, 'w·x', 'cr-lt', 'end');
     g += monigote(x1, yt, 'l');
     g += `<circle cx="${x0}" cy="${yb}" r="4" class="cr-n"/><circle cx="${x1}" cy="${yt}" r="4" class="cr-n"/>` + S.texto(x0, yb - 10, 'B', 'cr-nt', 'middle');
-    return svg(W, H, 'Trozo de cable entre el punto más bajo y un punto cualquiera, con H, la tracción T y la resultante w·x', g);
+    return svg(W, H, _t('Parte del cable entre el punto más bajo y un punto cualquiera, con H, la tracción T y la resultante w·x'), g);
   }
 
   // Rótulo girado con la pendiente de un segmento, por encima (lado = −1) o por debajo (+1).
@@ -355,7 +355,7 @@
     const seccion = uni ? M.luz(e) / 2 : c.x, Mo = r.viga.M(seccion), VA = r.viga.A - H * m, VB = r.viga.B + H * m, RA = Math.hypot(H, VA), RB = Math.hypot(H, VB), enA = RA > RB + 1e-9, empate = Math.abs(RA - RB) <= 1e-9 * RA && (uni || r.tramos.length > 1);
     // con los apoyos a distinta altura se mide desde la recta que los une: es f′, no la f del enunciado
     const punto = !uni ? nom[c.id] : m ? '' : nom.bajo, ft = punto ? sub(m ? 'f′' : 'f', punto) : 'f′', fl = (m ? 'f′' : 'f') + punto;
-    return { H, VA, VB, RA, RB, Mo, f: Mo / H, ft, fl, punto, seccion, Tmax: Math.max(RA, RB), maxA: enA || empate, maxB: !enA, donde: (empate ? [0, 1] : [enA ? 0 : 1]).map((i) => (uni ? [nom.izq, nom.der][i] : 'el tramo ' + r.tramos[i ? r.tramos.length - 1 : 0].nombre)).join(' y en ') };
+    return { H, VA, VB, RA, RB, Mo, f: Mo / H, ft, fl, punto, seccion, Tmax: Math.max(RA, RB), maxA: enA || empate, maxB: !enA, donde: (empate ? [0, 1] : [enA ? 0 : 1]).map((i) => (uni ? [nom.izq, nom.der][i] : _t`el tramo ${r.tramos[i ? r.tramos.length - 1 : 0].nombre}`)).join(_t(' y en ')) };
   }
 
   function familia(e, r, factor, chico, panel) {
@@ -390,7 +390,7 @@
         const ang = `${n(a * 180 / Math.PI)}°`, nombre = uni ? 'T' : sub('T', r.tramos[i].nombre);
         if (vivo) {
           const lg = Math.hypot(xb - xa, yb - ya), mx = !uni && esMax(i), sp = 6 + ancho(t) / 2, ct = cls + (mx ? ' max' : '');
-          et += [[`${nombre} = ${n(t)} kN${mx ? ' (máx.)' : ''}`, 14], [`${n(t)}${mx ? ' máx.' : ''}`, 13], [n(t), 13]].reduce((a, [q, fs]) => a || girado(xa, ya, xb, yb, q, ct, -1, sp, mx ? fs + 1 : fs), '');
+          et += [[`${nombre} = ${n(t)} kN${mx ? ' ' + _t('(máx.)') : ''}`, 14], [`${n(t)}${mx ? ' ' + _t('máx.') : ''}`, 13], [n(t), 13]].reduce((a, [q, fs]) => a || girado(xa, ya, xb, yb, q, ct, -1, sp, mx ? fs + 1 : fs), '');
           if (!uni && lg > 60 && a > 0.05) {
             const arriba = ya <= yb, x = arriba ? xa : xb, y = arriba ? ya : yb, s = arriba ? 1 : -1, an = angulo(x, y, s, -Math.tan(a), 30, 'nd-arc');
             g += ln(x, y, x + s * 44, y, 'cr-leg') + an.arco;
@@ -423,7 +423,7 @@
       if (!chico) et += S.texto(xh + s * 8, yv + (u > 0 ? 3 : 8), `${sub('R', N)} = ${n(R)}`, 'fam-rt' + mx, s < 0 ? 'end' : 'start');
       et += S.texto(a - s * 15, b - 8, N, 'cr-nt', 'middle');
     });
-    return svg(W, r2(Y(hi) + 34), `Cable con H = ${n(E.H)} kN: reacciones con sus proyecciones, flecha ${E.fl}, y tracción y ángulo de cada tramo. A trazos, el cable del ejercicio`, g + et, chico ? 'ancho chico' : 'ancho');
+    return svg(W, r2(Y(hi) + 34), _t`Cable con H = ${n(E.H)} kN: reacciones con sus proyecciones, flecha ${E.fl}, y tracción y ángulo de cada tramo. A trazos, el cable del ejercicio`, g + et, chico ? 'ancho chico' : 'ancho');
   }
 
   // H y la flecha sobre su curva: el rectángulo que forman tiene siempre la misma área.
@@ -436,16 +436,16 @@
     g += S.texto(Math.max(x0 + 40, X(E.H / 2)), y0 + 18, `H = ${n(E.H)} kN`, 'fam-kt', 'middle');
     const ym = Y(E.f / 2);
     g += `<text x="${x0 - 9}" y="${r2(Math.min(ym, y0 - 34))}" class="fam-ft" text-anchor="middle" transform="rotate(-90 ${x0 - 9} ${r2(Math.min(ym, y0 - 34))})">${E.ft} = ${n(E.f)} m</text>`;
-    g += S.texto(W - 8, 24, `H · ${E.ft} = ${n(E.Mo)} kN·m`, 'fam-m', 'end') + S.texto(W - 8, 44, 'el área no cambia', 'cr-legt', 'end');
-    return svg(W, alto, `Curva que relaciona H y ${E.fl}. Con H = ${n(E.H)} kN, ${E.fl} = ${n(E.f)} m`, g);
+    g += S.texto(W - 8, 24, `H · ${E.ft} = ${n(E.Mo)} kN·m`, 'fam-m', 'end') + S.texto(W - 8, 44, _t('el área no cambia'), 'cr-legt', 'end');
+    return svg(W, alto, _t`Curva que relaciona H y ${E.fl}. Con H = ${n(E.H)} kN, ${E.fl} = ${n(E.f)} m`, g);
   }
 
   // Barras de fuerzas, todas a la misma escala. La marca indica el valor en el cable del ejercicio.
   function familiaBarras(e, r, factor, W = 400, alto = 238) {
     const E = estadoFamilia(e, r, factor), B = estadoFamilia(e, r, 1), nom = M.nombres(e), tope = Math.max(...[0.5, 2].map((q) => estadoFamilia(e, r, q).Tmax)), x0 = 84, k = (W - 176) / tope;
     const fila = ([t, v, b, cls], i) => { const y = 16 + i * (alto - 50) / 4; return S.texto(x0 - 10, y + 16, t, 'fam-n', 'end') + `<rect x="${x0}" y="${y}" width="${r2(Math.max(1, Math.abs(v) * k))}" height="22" rx="3" class="${cls}"/>` + ln(x0 + Math.abs(b) * k, y - 3, x0 + Math.abs(b) * k, y + 25, 'fam-marca') + S.texto(x0 + Math.max(Math.abs(v), Math.abs(b)) * k + 8, y + 16, `${n(v)} kN`, 'fam-v'); };
-    const g = [['H', E.H, B.H, 'fam-bk'], [sub(nom.izq, 'y'), E.VA, B.VA, 'fam-bk'], [sub(nom.der, 'y'), E.VB, B.VB, 'fam-bk'], [sub('T', 'máx'), E.Tmax, B.Tmax, 'fam-bt']].map(fila).join('');
-    return svg(W, alto, `H = ${n(E.H)}, ${nom.izq} vertical = ${n(E.VA)}, ${nom.der} vertical = ${n(E.VB)}, tracción máxima = ${n(E.Tmax)} kN, en ${E.donde}`, g + S.texto(16, alto - 30, `Máxima en ${E.donde}, en verde en el dibujo.`, 'cr-legt') + S.texto(16, alto - 12, 'La marca vertical es el cable del ejercicio.', 'cr-legt'));
+    const g = [['H', E.H, B.H, 'fam-bk'], [sub(nom.izq, 'y'), E.VA, B.VA, 'fam-bk'], [sub(nom.der, 'y'), E.VB, B.VB, 'fam-bk'], [sub('T', _t('máx')), E.Tmax, B.Tmax, 'fam-bt']].map(fila).join('');
+    return svg(W, alto, _t`H = ${n(E.H)}, ${nom.izq} vertical = ${n(E.VA)}, ${nom.der} vertical = ${n(E.VB)}, tracción máxima = ${n(E.Tmax)} kN, en ${E.donde}`, g + S.texto(16, alto - 30, _t`Máxima en ${E.donde}, en verde en el dibujo.`, 'cr-legt') + S.texto(16, alto - 12, _t('La marca vertical es el cable del ejercicio.'), 'cr-legt'));
   }
   const uni = (e) => e.carga.tipo === 'uniforme';
 

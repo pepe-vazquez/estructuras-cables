@@ -9,6 +9,7 @@
 (function (raiz) {
   'use strict';
   const M = (raiz.EC && raiz.EC.Modelo) || require('./modelo.js');
+  const S = (raiz.EC && raiz.EC.Svg) || require('./comun/svg.js'), _t = S.t;
   const grados = (t) => Math.atan(t) * 180 / Math.PI;
 
   // Momento flector y reacciones de la viga biapoyada equivalente.
@@ -29,18 +30,18 @@
     let H, xB = null;
     if (e.carga.tipo === 'uniforme') {
       const ya = d.valor, yc = d.valor + dy;
-      if (ya <= 0) return no('El punto más bajo debe quedar por debajo de A: la profundidad tiene que ser mayor que cero.');
-      if (yc <= 0) return no('El punto más bajo debe quedar también por debajo de C. Con este desnivel hace falta más profundidad.');
+      if (ya <= 0) return no(_t('El punto más bajo debe quedar por debajo de A: la profundidad tiene que ser mayor que cero.'));
+      if (yc <= 0) return no(_t('El punto más bajo debe quedar también por debajo de C. Con este desnivel hace falta más profundidad.'));
       const q = Math.sqrt(yc / ya);
       xB = L / (1 + q);
       H = e.carga.w * xB * xB / (2 * ya);
     } else if (d.tipo === 'flecha') {
       const c = e.carga.lista.find((k) => k.id === d.punto), s = d.valor + dy * c.x / L;
-      if (s <= 1e-9) return no(`Con ese dato, ${n[c.id]} no queda por debajo de la recta que une los apoyos. Un cable con cargas hacia abajo siempre cuelga por debajo de ella: aumenta la flecha.`);
+      if (s <= 1e-9) return no(_t`Con ese dato, ${n[c.id]} no queda por debajo de la recta que une los apoyos. Un cable con cargas hacia abajo siempre queda por debajo de ella: aumenta la flecha.`);
       H = V.M(c.x) / s;
     } else {
       const m = d.valor, s = d.lado === 'der' ? m - dy / L : m + dy / L;
-      if (s <= 1e-9) return no('Con esa pendiente, el tramo no queda por debajo de la recta que une los apoyos: aumenta la pendiente.');
+      if (s <= 1e-9) return no(_t('Con esa pendiente, el tramo no queda por debajo de la recta que une los apoyos: aumenta la pendiente.'));
       H = (d.lado === 'der' ? V.B : V.A) / s;
     }
     const total = V.A + V.B, Va = V.A - H * dy / L, Vb = total - Va;
@@ -83,11 +84,11 @@
     if (!(e.dato.valor < lim - 1e-9)) return null;
     const suyo = antes.dato.tipo === e.dato.tipo && antes.dato.valor !== e.dato.valor, paso = e.dato.tipo === 'pendiente' ? 0.01 : 0.05, n = M.nombres(e);
     e.dato.valor = Math.round(Math.ceil((suyo ? lim : minimo(e, 0.05)) / paso - 1e-9) * paso * 1e6) / 1e6;
-    const v = e.dato.valor.toFixed(2).replace('.', ',').replace('-', '−');
+    const v = S.num(e.dato.valor, 2);
     const por = e.dato.tipo === 'bajo'
-      ? `el punto más bajo tiene que quedar por debajo de los dos apoyos`
-      : 'un cable con cargas hacia abajo siempre cuelga por debajo de la recta que une los apoyos';
-    return `Posición imposible: ${por}. ${e.dato.tipo === 'pendiente' ? 'La pendiente dada' : `La flecha de ${n[e.dato.tipo === 'bajo' ? 'bajo' : e.dato.punto]}`} pasa a ${v}${e.dato.tipo === 'pendiente' ? '' : ' m'}.`;
+      ? _t`el punto más bajo tiene que quedar por debajo de los dos apoyos`
+      : _t('un cable con cargas hacia abajo siempre queda por debajo de la recta que une los apoyos');
+    return _t`Posición imposible: ${por}. ${e.dato.tipo === 'pendiente' ? _t('La pendiente dada') : _t`La flecha de ${n[e.dato.tipo === 'bajo' ? 'bajo' : e.dato.punto]}`} pasa a ${v}${e.dato.tipo === 'pendiente' ? '' : ' m'}.`;
   }
 
   const Motor = { resolver, viga, minimo, ajustar };

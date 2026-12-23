@@ -44,8 +44,10 @@
     return `${S.num(a, d)} / ${S.num(b, d)}`;
   }
 
-  const linea = (id, lhs, rv, usa) => ({ id, tipo: 'linea', lhs, rv, usa: usa || [] });
-  const sigue = (id, lhs, rv, usa) => ({ id, tipo: 'linea', lhs, rv, usa: usa || [], sigue: true });
+  // «sen» y «tg» se escriben según el idioma (sin y tan en inglés)
+  const trig = (t) => (S.t('sen') === 'sen' ? t : t.replace(/(^|[^a-zñáéíóú])sen(?= )/g, `$1${S.t('sen')}`).replace(/(^|[^a-zñáéíóú])tg(?= )/g, `$1${S.t('tg')}`));
+  const linea = (id, lhs, rv, usa) => ({ id, tipo: 'linea', lhs: trig(lhs), rv: trig(rv), usa: usa || [] });
+  const sigue = (id, lhs, rv, usa) => Object.assign(linea(id, lhs, rv, usa), { sigue: true });
   const res = (mag, simb, valor, unidad) => ({ id: mag, tipo: 'res', lhs: `${simb} =`, rv: `${n(valor)}${unidad === '°' ? '°' : ' ' + unidad}`, usa: [] });
 
   const Escribir = { n, n4, val, R, SF, SM, momentos, suma, cociente, linea, sigue, res };

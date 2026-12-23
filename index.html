@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Estructuras de cables</title>
-<meta name="claude:search" content="Aplicación docente para definir un cable colgado de dos apoyos con cargas verticales, puntuales o uniformes, y resolverlo paso a paso. Editor gráfico con cotas, deshacer y ejemplos, modo para resolver primero a mano con pistas, reacciones, forma del cable y tracciones, exploración de la familia de cables y teoría en una página. En castellano, con modo claro y oscuro.">
+<meta name="claude:search" content="Aplicación docente para definir un cable colgado de dos apoyos con cargas verticales, puntuales o uniformes, y resolverlo paso a paso. Editor gráfico con cotas, deshacer y ejemplos, modo para resolver primero a mano con pistas, reacciones, forma del cable y tracciones, exploración de la familia de cables y teoría en una página. Guarda los cables, los exporta en JSON y genera el ejercicio en PDF. En castellano, gallego e inglés, con modo claro y oscuro.">
 <meta name="description" content="Aplicación docente para definir un cable con cargas verticales, puntuales o uniformes, y resolverlo paso a paso: reacciones, forma del cable y tracciones.">
 <link rel="icon" type="image/png" sizes="16x16" href="./img/icons/favicon-16.png">
 <link rel="icon" type="image/png" sizes="32x32" href="./img/icons/favicon-32.png">
@@ -27,25 +27,29 @@
 </div></div>
 
 <header class="band hd"><div class="wrap">
-<div><h1>Estructuras de cables. <span class="ver">v0.7.3</span></h1>
+<div><h1>Estructuras de cables. <span class="ver">v0.8</span></h1>
 <p class="sub">Define el cable, sus cargas verticales y el dato que lo determina, y sigue la resolución paso a paso: reacciones, forma del cable y tracciones.</p></div>
+<div class="lsw" id="lsw" role="group"></div>
 </div></header>
 
 <section class="band sec"><div class="wrap">
 <h2 class="stt">1. Definición del cable.</h2>
 <div class="ctl">
 <label class="t" for="ejemplo">Ejemplo</label>
-<select id="ejemplo"></select>
+<select id="ejemplo" data-no-t></select>
 <button class="btn" id="nuevo" type="button" title="Empezar con un cable sencillo de una sola carga">Cable nuevo</button>
 <button class="btn" id="bhelp" type="button" aria-expanded="false" aria-controls="help" title="Mostrar u ocultar la ayuda"><svg viewBox="0 0 24 24" aria-hidden="true" class="ic"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.6v.6"/><circle cx="12" cy="17" r=".6"/></svg><span>Ayuda</span></button>
+<span class="msgrp" id="msgrp"><input id="msname" maxlength="60" placeholder="Nombre para guardar" aria-label="Nombre del cable"><button class="btn pri" id="mssave" type="button" title="Guardar en «Mis cables» de este navegador">Guardar</button><span class="mscf" id="mscf" role="group" aria-label="Confirmar sobrescritura" hidden><span class="mscq">¿Sobrescribir?</span><button class="btn mscy" id="msyes" type="button">Sí</button><button class="btn" id="msno" type="button">No</button></span><button class="btn ib dl2" id="msdel" type="button" hidden aria-label="Borrar de mis cables"><svg viewBox="0 0 24 24" aria-hidden="true" class="ic"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg></button><span class="mscf" id="msdcf" role="group" aria-label="Confirmar borrado" hidden><span class="mscq del">¿Borrar?</span><button class="btn mscd" id="msdyes" type="button">Sí</button><button class="btn" id="msdno" type="button">No</button></span><span class="mexp"><button class="btn fxb" id="msexp" type="button" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true" class="ic"><path d="M12 4v11M7 10l5 5 5-5M5 19h14"/></svg><span>Exportar</span></button><span class="msmenu" id="msmenu" role="menu" hidden><button type="button" role="menuitem" data-x="one"><b>Cable actual · JSON</b><small>Solo este cable, para volver a abrirlo aquí o compartirlo.</small></button><button type="button" role="menuitem" data-x="pdf"><b>Ejercicio · PDF</b><small>Enunciado con el esquema acotado y los apartados de la solución que elijas, para corregir un ejercicio hecho a mano.</small></button><span class="mssep" role="separator"></span><button type="button" role="menuitem" data-x="json"><b>Todos mis cables · JSON</b><small>Copia de seguridad de los guardados en este navegador, para llevarlos a otro equipo.</small></button></span></span><button class="btn fxb" id="msimpb" type="button" title="Importar un cable (JSON) o una copia de seguridad de Mis cables (JSON)"><svg viewBox="0 0 24 24" aria-hidden="true" class="ic"><path d="M12 15V4M7 9l5-5 5 5M5 19h14"/></svg><span>Importar</span></button><input type="file" id="msimp" hidden accept=".json,application/json" aria-label="Importar cables (JSON)"></span>
 </div>
+<p class="bmsg" id="bmsg" role="status" hidden></p>
 
 <div id="help" class="help" hidden>
 <div class="hg"><h4>Mover</h4><ul><li>Arrastra una carga en horizontal para cambiar su posición.</li><li>El punto con anillo violeta es el de flecha conocida: también se arrastra en vertical.</li><li>Arrastra el apoyo derecho para cambiar la luz y el desnivel. El apoyo A es siempre el origen.</li><li>Con carga uniforme, arrastra en vertical la línea del punto más bajo.</li><li>Arrastra «Añadir carga» hasta el dibujo para ponerla donde quieras.</li><li>Con Mayús, movimiento libre, sin imán.</li></ul></div>
 <div class="hg"><h4>Escribir valores</h4><ul><li>Pulsa una cota, una carga o el dato en el dibujo y teclea el valor. También en la columna de la derecha.</li><li>En esos recuadros también funciona la rueda del ratón: 0,05 m o 1 kN por paso, y diez veces más con Mayús. En la columna, pulsa antes el campo. Esc cancela.</li><li>Se admite la coma decimal y también una fracción, como 2,5/12.</li><li>Al cambiar la distancia entre dos puntos se desplaza todo lo que queda a la derecha.</li></ul></div>
-<div class="hg"><h4>El dato adicional</h4><ul><li>Con los apoyos y las cargas no basta: infinitos cables distintos cumplen el equilibrio. El enunciado da además un dato sobre la forma: la flecha de un punto, la pendiente de un tramo extremo o, con carga uniforme, la profundidad del punto más bajo.</li><li>Si un cambio lleva el cable a una posición imposible, ese dato se ajusta y el cable vuelve a colgar de forma natural.</li><li>Las flechas se miden hacia abajo desde la horizontal de A.</li></ul></div>
+<div class="hg"><h4>El dato adicional</h4><ul><li>Con los apoyos y las cargas no basta: infinitos cables distintos cumplen el equilibrio. El enunciado aporta un dato adicional sobre la forma: la flecha de un punto, la pendiente de un tramo extremo o, con carga uniforme, la profundidad del punto más bajo.</li><li>Si un cambio lleva el cable a una posición imposible, ese dato se ajusta y el cable vuelve a una forma posible.</li><li>Las flechas se miden hacia abajo desde la horizontal de A.</li></ul></div>
 <div class="hg"><h4>Practicar</h4><ul><li>Los resultados empiezan ocultos. La franja amarilla, sobre el dibujo, los muestra o los vuelve a ocultar.</li><li>El enunciado queda siempre a la vista, con el cable por determinar en rojo y una forma orientativa. El cable resuelto aparece encima, en azul oscuro, tramo a tramo.</li><li>«Pista» da una orientación sin mostrar la ecuación.</li><li>Si cambias el enunciado, la práctica empieza de nuevo. Al deshacer el cambio, recuperas lo que habías descubierto.</li></ul></div>
 <div class="hg"><h4>Teclado</h4><ul><li>Flechas: mueven lo seleccionado 0,10 m (con Mayús, 1,00 m).</li><li>Supr borra la carga seleccionada.</li><li>Ctrl+Z deshace; Ctrl+Y rehace.</li></ul></div>
+<div class="hg"><h4>Guardar, exportar e importar</h4><ul><li>«Guardar» añade el cable a «Mis cables», al final de la lista de ejemplos, en este navegador.</li><li>«Exportar» descarga el cable en JSON, el ejercicio en PDF o una copia de todos tus cables.</li><li>«Importar» abre un cable en JSON o recupera una copia de seguridad.</li></ul></div>
 <div class="hg"><h4>Vista</h4><ul><li>La rueda del ratón sobre el dibujo, o − y +, para acercar y alejar.</li><li>Arrastra el fondo para desplazar el dibujo.</li><li>Doble clic en el fondo, o «Encuadrar», muestra todo el cable. También doble clic con la rueda.</li></ul></div>
 </div>
 
@@ -54,12 +58,12 @@
 <div class="ed">
 <div class="fig">
 <div class="fhd">
-<h3>Cable, apoyos y cargas <span class="u">(cotas en m)</span></h3>
+<h3 data-t>Cable, apoyos y cargas <span class="u">(cotas en m)</span></h3>
 <button type="button" class="ocu" id="ocultar" aria-pressed="false">
 <svg viewBox="0 0 24 24" aria-hidden="true" class="ojo"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path d="M4 20 20 4" class="tacha"/></svg>
-<b id="oct">Resultados ocultos</b>
-<span id="och"></span>
-<span class="ocp" id="ocp"></span>
+<b id="oct" data-no-t>Resultados ocultos</b>
+<span id="och" data-no-t></span>
+<span class="ocp" id="ocp" data-no-t></span>
 </button>
 <div class="bbar" role="toolbar" aria-label="Vista y edición">
 <button id="undo" type="button" title="Deshacer (Ctrl+Z)"><svg viewBox="0 0 24 24" aria-hidden="true" class="ic"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg><span class="sr">Deshacer</span></button>
@@ -76,7 +80,7 @@
 </div>
 <div class="rej">
 <label class="chk" title="Imán: las posiciones se redondean al paso elegido (Mayús lo desactiva mientras arrastras)"><input type="checkbox" id="iman" checked> Imán</label>
-<select id="paso" aria-label="Paso del imán"><option value="0.25">0,25 m</option><option value="0.5" selected>0,5 m</option><option value="1">1 m</option></select>
+<select id="paso" data-no-t aria-label="Paso del imán"><option value="0.25">0,25 m</option><option value="0.5" selected>0,5 m</option><option value="1">1 m</option></select>
 </div>
 </div>
 </div>
@@ -111,14 +115,19 @@
 
 <section class="band th" id="teoria" aria-labelledby="teoria-t"><div class="wrap">
 <h2 id="teoria-t" class="stt">La teoría en una página.</h2>
-<div class="thg" id="teoria-c"></div>
+<div class="thg" id="teoria-c" data-no-t></div>
 </div></section>
 
 <footer class="band ft"><div class="wrap">
-<p class="aviso">Aplicación realizada por Pepe Vázquez-Rodríguez, con Claude como principal desarrollador, como herramienta de aprendizaje para el estudiantado de la materia Fundamentos Físicos para la Arquitectura 1 de la Escuela Técnica Superior de Arquitectura de A Coruña. Forma parte de un conjunto de <a class="apps" href="https://pepe-vazquez.github.io/apps/" target="_blank" rel="noopener" title="Catálogo de aplicaciones de Física 1">aplicaciones de estructuras</a>.<br>Los resultados que aparecen en pantalla deben ser revisados con cuidado por el usuario de acuerdo con la documentación compartida por el profesor en el campus virtual y en el equipo de Teams de la materia.<br><span class="mut">Unidades: kN y m. Cables flexibles, inextensibles y de peso despreciable, colgados de dos apoyos fijos, con cargas verticales: puntuales, o uniforme por metro de proyección horizontal en toda la luz.</span></p>
-<div class="fab"><a href="https://fabacademy.org/2025/labs/aindustriosa/students/pepe-vazquez/" target="_blank" rel="noopener" title="Fab Academy: Pepe Vázquez-Rodríguez"><img class="lgi" src="img/logo-fabacademy.png" alt="Logotipo de Pepe Vázquez-Rodríguez en Fab Academy" width="52" height="52"></a><span class="fabt"><span class="pv">Pepe Vázquez-Rodríguez © 2026</span><span class="lic">Licencia MIT. Los logotipos institucionales pertenecen a sus respectivos titulares y no están incluidos en esta licencia.</span></span><button type="button" class="thm" id="thm" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"></svg><span>Modo oscuro</span></button></div>
+<p class="aviso" data-t>Aplicación realizada por Pepe Vázquez-Rodríguez, con Claude como principal desarrollador, como herramienta de aprendizaje para el estudiantado de la materia Fundamentos Físicos para la Arquitectura 1 de la Escuela Técnica Superior de Arquitectura de A Coruña. Forma parte de un conjunto de <a class="apps" href="https://pepe-vazquez.github.io/apps/" target="_blank" rel="noopener" title="Catálogo de aplicaciones de Física 1">aplicaciones de estructuras</a>.<br>Los resultados que aparecen en pantalla deben ser revisados con cuidado por el usuario de acuerdo con la documentación compartida por el profesor en el campus virtual y en el equipo de Teams de la materia.<br><span class="mut">Unidades: kN y m. Cables flexibles, inextensibles y de peso despreciable, colgados de dos apoyos fijos, con cargas verticales: puntuales, o uniforme por metro de proyección horizontal en toda la luz.</span></p>
+<div class="fab"><a href="https://fabacademy.org/2025/labs/aindustriosa/students/pepe-vazquez/" target="_blank" rel="noopener" title="Fab Academy: Pepe Vázquez-Rodríguez"><img class="lgi" src="img/logo-fabacademy.png" alt="Logotipo de Pepe Vázquez-Rodríguez en Fab Academy" width="52" height="52"></a><span class="fabt"><span class="pv">Pepe Vázquez-Rodríguez © 2026</span><span class="lic">Licencia MIT. Los logotipos institucionales pertenecen a sus respectivos titulares y no están incluidos en esta licencia.</span></span><button type="button" class="thm" id="thm" aria-pressed="false" data-no-t><svg viewBox="0 0 24 24" aria-hidden="true"></svg><span>Modo oscuro</span></button></div>
 </div></footer>
 
+<div class="pdfdlg" id="pdfdlg" hidden><div class="pdfbox" role="dialog" aria-modal="true" aria-labelledby="pdft"><h3 id="pdft">PDF del ejercicio</h3><p class="pdfi">El enunciado incluye el esquema acotado del cable por determinar, sus apoyos, sus cargas, el dato adicional y lo que se pide. A continuación se añaden los apartados de la solución que marques.</p><label><input type="checkbox" data-pb="R"> <span>Resolución paso a paso, con sus ecuaciones y sus croquis</span></label><label><input type="checkbox" data-pb="G"> <span>Polígono de fuerzas</span></label><label><input type="checkbox" data-pb="T"> <span>Cable resuelto y tabla de resultados</span></label><p class="pdfi" id="pdfon" data-no-t></p><p class="pdfe" id="pdferr" role="alert" data-no-t></p><div class="pdfb"><button type="button" class="btn" id="pdfno">Cancelar</button><button type="button" class="btn pri" id="pdfgo">Generar PDF</button></div></div></div>
+
+<script src="js/i18n.js"></script>
+<script src="js/idiomas/gl.js"></script>
+<script src="js/idiomas/en.js"></script>
 <script src="js/comun/svg.js"></script>
 <script src="js/comun/historial.js"></script>
 <script src="js/modelo.js"></script>
@@ -131,7 +140,11 @@
 <script src="js/graficos/cable.js"></script>
 <script src="js/graficos/teoria.js"></script>
 <script src="datos/ejercicios.js"></script>
+<script src="js/archivos/formato.js"></script>
+<script src="js/archivos/fuente-pdf.js"></script>
+<script src="js/archivos/pdf.js"></script>
 <script src="js/editor.js"></script>
 <script src="js/app.js"></script>
+<script src="js/archivos/panel.js"></script>
 </body>
 </html>

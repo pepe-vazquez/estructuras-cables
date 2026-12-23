@@ -16,6 +16,7 @@
    ===================================================================== */
 (function (raiz) {
   'use strict';
+  const _t = ((raiz.EC && raiz.EC.Svg) || require('./comun/svg.js')).t;
   const SEP = 0.5;            // separación horizontal mínima entre puntos (m)
   const MAX_CARGAS = 8;
   const MAX_L = 500;
@@ -56,9 +57,9 @@
 
   function moverCarga(e, id, x) {
     const l = e.carga.lista, i = l.findIndex((c) => c.id === id);
-    if (i < 0 || !num(x)) return { error: 'Escribe un número.' };
+    if (i < 0 || !num(x)) return { error: _t('Escribe un número.') };
     const a = i ? l[i - 1].x : 0, b = i < l.length - 1 ? l[i + 1].x : luz(e);
-    if (x < a + SEP - 1e-9 || x > b - SEP + 1e-9) return { error: 'Dos puntos del cable deben estar separados al menos 0,50 m en horizontal.' };
+    if (x < a + SEP - 1e-9 || x > b - SEP + 1e-9) return { error: _t('Dos puntos del cable deben estar separados al menos 0,50 m en horizontal.') };
     l[i].x = r6(x);
     return {};
   }
@@ -66,9 +67,9 @@
   // Cambia la distancia entre dos puntos consecutivos: se desplaza todo lo que queda a la derecha.
   function cambiarDistancia(e, i, valor) {
     const xs = abscisas(e);
-    if (!num(valor) || valor < SEP) return { error: 'La distancia debe ser de 0,50 m como mínimo.' };
+    if (!num(valor) || valor < SEP) return { error: _t('La distancia debe ser de 0,50 m como mínimo.') };
     const d = valor - (xs[i + 1] - xs[i]);
-    if (luz(e) + d > MAX_L) return { error: 'La luz máxima es de 500 m.' };
+    if (luz(e) + d > MAX_L) return { error: _t('La luz máxima es de 500 m.') };
     if (e.carga.tipo === 'puntuales') e.carga.lista.forEach((c, j) => { if (j >= i) c.x = r6(c.x + d); });
     e.apoyos.der.x = r6(luz(e) + d);
     return {};
@@ -76,9 +77,9 @@
 
   function moverApoyo(e, x, y) {
     const xs = abscisas(e);
-    if (!num(x) || !num(y)) return { error: 'Escribe un número.' };
-    if (x < xs[xs.length - 2] + SEP - 1e-9) return { error: 'El apoyo derecho debe quedar a la derecha de todas las cargas, a 0,50 m como mínimo.' };
-    if (x > MAX_L) return { error: 'La luz máxima es de 500 m.' };
+    if (!num(x) || !num(y)) return { error: _t('Escribe un número.') };
+    if (x < xs[xs.length - 2] + SEP - 1e-9) return { error: _t('El apoyo derecho debe quedar a la derecha de todas las cargas, a 0,50 m como mínimo.') };
+    if (x > MAX_L) return { error: _t('La luz máxima es de 500 m.') };
     e.apoyos.der.x = r6(x);
     e.apoyos.der.y = r6(y);
     return {};
@@ -86,23 +87,23 @@
 
   function cambiarP(e, id, P) {
     const c = e.carga.lista.find((q) => q.id === id);
-    if (!c || !num(P) || P <= 0) return { error: 'La carga debe ser mayor que cero: el cable solo admite cargas verticales hacia abajo.' };
+    if (!c || !num(P) || P <= 0) return { error: _t('La carga debe ser mayor que cero: el cable solo admite cargas verticales hacia abajo.') };
     c.P = r6(P);
     return {};
   }
 
   function anadirCarga(e, x, P) {
     const l = e.carga.lista;
-    if (l.length >= MAX_CARGAS) return { error: 'El máximo es de 8 cargas.' };
+    if (l.length >= MAX_CARGAS) return { error: _t('El máximo es de 8 cargas.') };
     if (x === undefined) {
       // en el centro del hueco más ancho
       const xs = abscisas(e);
       let k = 0;
       for (let i = 1; i < xs.length - 1; i += 1) if (xs[i + 1] - xs[i] > xs[k + 1] - xs[k] + 1e-9) k = i;
-      if (xs[k + 1] - xs[k] < 2 * SEP) return { error: 'No queda sitio para otra carga: aumenta la luz.' };
+      if (xs[k + 1] - xs[k] < 2 * SEP) return { error: _t('No queda sitio para otra carga: aumenta la luz.') };
       x = (xs[k] + xs[k + 1]) / 2;
     }
-    if (abscisas(e).some((a) => Math.abs(a - x) < SEP - 1e-9) || x < 0 || x > luz(e)) return { error: 'Dos puntos del cable deben estar separados al menos 0,50 m en horizontal.' };
+    if (abscisas(e).some((a) => Math.abs(a - x) < SEP - 1e-9) || x < 0 || x > luz(e)) return { error: _t('Dos puntos del cable deben estar separados al menos 0,50 m en horizontal.') };
     const c = { id: 'n' + e.siguiente++, x: r6(x), P: P || 5 };
     l.push(c);
     l.sort((a, b) => a.x - b.x);
@@ -112,21 +113,21 @@
   function borrarCarga(e, id) {
     const l = e.carga.lista, i = l.findIndex((c) => c.id === id);
     if (i < 0) return {};
-    if (l.length === 1) return { error: 'El cable necesita al menos una carga.' };
+    if (l.length === 1) return { error: _t('El cable necesita al menos una carga.') };
     l.splice(i, 1);
     if (e.dato.tipo === 'flecha' && e.dato.punto === id) e.dato.punto = l[Math.min(i, l.length - 1)].id;
     return {};
   }
 
   function cambiarW(e, w) {
-    if (!num(w) || w <= 0) return { error: 'La carga debe ser mayor que cero.' };
+    if (!num(w) || w <= 0) return { error: _t('La carga debe ser mayor que cero.') };
     e.carga.w = r6(w);
     return {};
   }
 
   // clave: 'izq', 'der' (pendiente de ese tramo) o el id de una carga (su flecha).
   function cambiarTipoDato(e, clave, valor) {
-    if (!num(valor)) return { error: 'Escribe un número.' };
+    if (!num(valor)) return { error: _t('Escribe un número.') };
     e.dato = clave === 'izq' || clave === 'der'
       ? { tipo: 'pendiente', lado: clave, valor: r6(valor) }
       : { tipo: 'flecha', punto: clave, valor: r6(valor) };
@@ -134,7 +135,7 @@
   }
 
   function cambiarDato(e, valor) {
-    if (!num(valor)) return { error: 'Escribe un número.' };
+    if (!num(valor)) return { error: _t('Escribe un número.') };
     e.dato.valor = r6(valor);
     return {};
   }
@@ -153,7 +154,7 @@
     return {};
   }
 
-  const Modelo = { SEP, MAX_CARGAS, crear, nombres, luz, desnivel, abscisas, moverCarga, cambiarDistancia, moverApoyo, cambiarP, anadirCarga, borrarCarga, cambiarW, cambiarTipoDato, cambiarDato, cambiarTipoCarga };
+  const Modelo = { SEP, MAX_CARGAS, MAX_L, crear, nombres, luz, desnivel, abscisas, moverCarga, cambiarDistancia, moverApoyo, cambiarP, anadirCarga, borrarCarga, cambiarW, cambiarTipoDato, cambiarDato, cambiarTipoCarga };
   raiz.EC = raiz.EC || {};
   raiz.EC.Modelo = Modelo;
   if (typeof module !== 'undefined') module.exports = Modelo;
