@@ -13,7 +13,7 @@ It is a static website: it needs no installation and no server of its own. It wo
 - **Define the cable in the drawing:** supports at the same or different levels and vertical loads, either point loads (up to eight) or a uniform load per metre of horizontal projection over the whole span. Everything can be dragged or typed, with snap, editable dimensions, undo and redo.
 - **Choose the additional condition** that determines the cable: the sag of a point, the slope of an end segment or the depth of the lowest point.
 - **Solve it by hand first:** results are hidden when the app opens. Each equation and value is revealed when pressed, with hints.
-- **Follow the step-by-step solution:** equilibrium of the whole cable, moments on one part, equilibrium of each point, similar triangles and a check about any chosen point. With a uniform load, the parabola and the position of the lowest point.
+- **Follow the step-by-step solution:** equilibrium of the whole cable, moments on one side, equilibrium of each point, similar triangles and a check about any chosen point. With a uniform load, the parabola and the position of the lowest point.
 - **See the result:** a thicker cable where the tension is greater, a table of results and the force polygon.
 - **Explore the family of cables:** with the same loads and supports, how the sag and the tensions change as H varies.
 - **Examples and exams:** twelve, each stating what you practise with it.

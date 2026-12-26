@@ -107,9 +107,9 @@
         items.push(linea('falta/SM', lhs, `${suma(t0)} = 0`), linea('falta/sis', _t('Despejando:'), `${Vy} = ${despeje(b2, a2, k2)}`), linea('falta/sus', _t('Se sustituye en:'), _t('la ecuación de momentos del paso anterior')), res('H', 'H', val.H, 'kN'), res(vMag, Vy, val[vMag], 'kN'));
       }
       lista.push({
-        id: 'falta', titulo: _t`${SM(Cn)} = 0, solo una parte del cable`, opcion: 'parte',
-        texto: _t`${Cn} es el único punto cuya flecha se conoce. Se corta el cable justo al otro lado de ${Cn} y se estudia una sola parte. El cable no tiene rigidez a flexión, así que el momento en ${Cn} de las fuerzas de esa parte es nulo, como en la rótula de un pórtico triarticulado.`,
-        pista: _t`El brazo de H es la altura entre ${Cn} y el apoyo de la parte elegida.`,
+        id: 'falta', titulo: _t`${SM(Cn)} = 0, solo un lado del cable`, opcion: 'parte',
+        texto: _t`${Cn} es el único punto cuya flecha se conoce. Se corta el cable junto a ${Cn} y se estudia un solo lado. El cable no tiene rigidez a flexión, así que el momento en ${Cn} de las fuerzas de ese lado es nulo, como en la rótula de un pórtico triarticulado.`,
+        pista: _t`El brazo de H es la altura entre ${Cn} y el apoyo del lado elegido.`,
         items, nota: _t`La tracción del tramo cortado y la carga de ${Cn} pasan por ${Cn}: ninguna de las dos genera momento.`,
         figura: { tipo: 'cuerpo', desde: parte === 'izq' ? 0 : iC + 1, hasta: parte === 'izq' ? iC + 1 : ult, O: iC + 1, corte: parte === 'izq' ? 'der' : 'izq', cotas: true }
       });
@@ -210,7 +210,7 @@
 
     /* ---- 6. momentos en un punto cualquiera ---- */
     const usado = d.tipo === 'flecha' ? iC + 1 : -1;
-    const comp = resolverComp(op.comp, pts, usado, parte);
+    const comp = resolverComp(op.comp, pts, usado, parte, nivel || parte === 'der' ? ult : 0);
     const k = comp.punto, izq = comp.parte === 'izq', extremo = k === 0 || k === ult, Q = pts[k], Qn = nom[Q.id], OO = { x: Q.x, y: -f[Q.id] };
     const ot = momentos(extremo ? [...fA(), ...cargas(l), ...fZ()] : izq ? [...fA(), ...cargas(l.slice(0, k - 1))] : [...cargas(l.slice(k)), ...fZ()], OO);
     const sumM = ot.reduce((s, t) => s + t.aporta, 0), lhs = `${SM(Qn)} = 0:`;
@@ -219,8 +219,8 @@
       id: 'comprobar', titulo: _t`Comprobación: ${SM(Qn)} = 0`, opcion: 'comp', comp,
       texto: extremo
         ? _t`Se toman momentos en ${Qn} con todo el cable y todas sus reacciones. La suma tiene que ser nula.`
-        : _t`Se corta el cable junto a ${Qn} y se estudia la parte ${izq ? _t('izquierda') : _t('derecha')}. La otra parte, a trazos, se separa. El momento en ${Qn} tiene que ser nulo, porque el cable no tiene rigidez a flexión.`,
-      pista: _t('Puedes elegir otro punto u otra parte: en un cable en equilibrio, la suma es nula siempre.'),
+        : _t`Se corta el cable junto a ${Qn} y se estudia el lado ${izq ? _t('izquierdo') : _t('derecho')}. El otro lado, a trazos, se separa. El momento en ${Qn} tiene que ser nulo, porque el cable no tiene rigidez a flexión.`,
+      pista: _t('Puedes elegir otro punto u otro lado: en un cable en equilibrio, la suma es nula siempre.'),
       items: [
         linea(`comprobar/${Q.id}/${comp.parte}/SM`, lhs, `${suma(ot)} = 0`, uQ),
         Object.assign(sigue(`comprobar/${Q.id}/${comp.parte}/num`, lhs, `${suma(ot, () => true)} = ${n(sumM)} ✓`, ['H', ...(extremo ? ['Va', 'Vb'].filter((m) => ot.some((t) => t.mag === m)) : [izq ? 'Va' : 'Vb']), ...uQ]))
@@ -232,11 +232,12 @@
     return { pasos: lista, valores: { H: val.H, Va: val.Va, Vb: val.Vb, f, tramos, restos: [cierre > 0 && cierre < ult ? V[cierre - 1] - V[cierre] - pts[cierre].P : (d.lado === 'izq' ? V[V.length - 1] + val.Vb : V[0] - val.Va), sumM] }, parte };
   }
 
-  // Punto y parte de la comprobación: los elegidos o, por defecto, los que no se han usado antes.
-  function resolverComp(c, pts, usado, parte) {
+  // Punto y parte de la comprobación: los elegidos o, por defecto, los que no se han usado antes. Si la
+  // única carga está en el punto de flecha conocida, queda «libre»: el apoyo donde no se tomaron momentos.
+  function resolverComp(c, pts, usado, parte, libre) {
     const ult = pts.length - 1;
     let punto = c && c.punto !== undefined ? pts.findIndex((p) => p.id === c.punto) : -1;
-    if (punto < 0) punto = [...Array(ult - 1)].map((_, i) => i + 1).find((i) => i !== usado) || usado || 1;
+    if (punto < 0) punto = [...Array(ult - 1)].map((_, i) => i + 1).find((i) => i !== usado) || libre;
     let p = c && c.parte;
     if (!p || (punto === usado && p === parte && !c.punto)) p = punto === usado ? (parte === 'izq' ? 'der' : 'izq') : (punto - 1 <= ult - 1 - punto ? 'izq' : 'der');
     return { punto, parte: p };

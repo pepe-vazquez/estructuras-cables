@@ -7,7 +7,7 @@ const cerca = (a, b, t, m) => assert(Math.abs(a - b) <= t, `${m}: ${a} frente a 
 const REF = {
   p1: [1.20, 2.40, 1.60, 2.68], p3: [6.88, 13.75, 11.25, 15.37], p4: [6.30, 4.52, 6.48, 9.04],
   d1: [5.82, 5.51, 7.49, 9.48], d3: [16, 14, -2, 21.26], u0: [100, 40, 40, 107.70], u2: [30.88, 49.71, 70.29, 76.78],
-  u4: [29.64, 54.45, 45.55, 61.99], e1: [33, 11, 11, 34.79], e2: [8.16, 11.30, 1.70, 13.94], e3: [80, 40, 40, 89.44], e4: [153.13, 43.75, 43.75, 159.25]
+  u4: [29.64, 54.45, 45.55, 61.99], e1: [33, 11, 11, 34.79], e2: [11.65, 13.57, 5.43, 17.89], e3: [80, 40, 40, 89.44], e4: [153.13, 43.75, 43.75, 159.25]
 };
 assert.deepStrictEqual(Object.keys(REF).sort(), Ej.map((x) => x.id).sort());
 Ej.forEach((x) => {
@@ -56,6 +56,15 @@ assert(casos > 1500, 'casos: ' + casos);
 
 // la ley de equilibrio directa: en cada nudo, las verticales suman la carga
 p4.tramos.slice(1).forEach((t, i) => cerca(p4.tramos[i].V - t.V, [3, 4, 4][i], 1e-9, 'nudo'));
+
+// los dos lados de cada ejemplo llevan al mismo resultado, y la comprobación propuesta toma momentos en un punto no usado
+const puntosDeMomentos = (l) => l.filter((q) => q.figura && q.figura.O !== undefined).map((q) => q.figura.O);
+[...Ej.map((x) => [x.id, x.datos]), ...[3, -3].map((desnivel) => ['una carga, desnivel ' + desnivel, { L: 8, desnivel, cargas: [[3, 5]], flecha: [0, 5] }])].forEach(([id, datos]) => {
+  const e = M.crear(datos), uni = e.carga.tipo === 'uniforme';
+  const [i, d] = ['izq', 'der'].map((parte) => (uni ? U.pasos(e, { comp: { punto: 'bajo', parte } }) : P.pasos(e, { parte })));
+  ['H', 'Va', 'Vb'].forEach((m) => cerca(i.valores[m], d.valores[m], 1e-9, `${id}: ${m} por los dos lados`));
+  [i, d].forEach((r) => { const O = puntosDeMomentos(r.pasos), fin = O.pop(); assert(!O.includes(fin), `${id}: la comprobación repite el punto de momentos`); cerca(r.valores.restos[uni ? 0 : 1], 0, 1e-9, id); });
+});
 
 // datos imposibles: motivo y ningún resultado
 [{ L: 10, cargas: [[5, 3]], flecha: [0, 0] }, { L: 10, cargas: [[5, 3]], flecha: [0, -2] }, { L: 10, desnivel: -4, cargas: [[5, 3]], flecha: [0, 1.5] }, { L: 10, w: 5, bajo: 0 }, { L: 10, desnivel: -4, w: 5, bajo: 3 }, { L: 10, desnivel: 4, cargas: [[5, 3]], pendiente: ['der', 0.4] }].forEach((d) => {

@@ -37,6 +37,10 @@ const url = 'file://' + path.resolve(__dirname, '../index.html') + '?lang=' + (p
     assert.deepStrictEqual(fugas, [], `${id}: valores sin descubrir en la página`);
     const n0 = await p.locator('.tapa').count();
     const dibujo = () => E(() => { const s = document.getElementById('sv'); return [s.querySelector('.enun').getAttribute('d') || s.querySelector('.enun').getAttribute('points'), s.querySelectorAll('.cab').length, document.querySelector('#enun svg').innerHTML]; });
+    // las cotas llevan dos decimales, también en móvil
+    await p.setViewportSize({ width: 390, height: 844 }); await p.waitForTimeout(60);
+    assert.deepStrictEqual(await p.locator('#sv text.ctt:not(.dt)').evaluateAll((l) => l.map((q) => q.textContent).filter((t) => /^\d/.test(t) && !/^\d+[.,]\d\d$/.test(t))), [], `${id}: cotas sin dos decimales`);
+    await p.setViewportSize(escritorio.viewport); await p.waitForTimeout(60);
     const antes = await dibujo();
     assert(antes[0] && antes[1] === 0, `${id}: el cable resuelto se adelanta`);
     let k = 0;
@@ -44,6 +48,8 @@ const url = 'file://' + path.resolve(__dirname, '../index.html') + '?lang=' + (p
     assert(await E(() => document.getElementById('sv').innerHTML.includes(EC.Svg.num(EC.app.resultado().H))), id);
     assert(await p.locator('#hr').count(), `${id}: la familia no se abre`);
     const despues = await dibujo();
+    // colores comunes: reacción calculada en violeta y carga en verde azulado
+    assert.deepStrictEqual(await E(() => { const c = (q) => [...new Set([...document.querySelectorAll(q)].map((x) => getComputedStyle(x).stroke))]; return [c('#sv line.reac'), c('#sv line.ld, #sv .qb')]; }), [['rgb(90, 79, 196)'], ['rgb(11, 114, 133)']], `${id}: colores`);
     assert(despues[1] > 0 && despues[2] === antes[2], `${id}: el enunciado cambia o el cable resuelto no aparece`);
     // la comprobación se puede hacer en cualquier punto y con cualquiera de las dos partes
     for (const q of await p.locator('[data-op=punto]').evaluateAll((l) => l.map((o) => o.dataset.v))) {
@@ -90,11 +96,11 @@ const url = 'file://' + path.resolve(__dirname, '../index.html') + '?lang=' + (p
   assert.strictEqual(JSON.parse(await est()).dato.valor, 11);
 
   // 5. Cota tecleada en el dibujo, fracciones y errores.
-  await p.selectOption('#ejemplo', 'e2');
+  await p.selectOption('#ejemplo', 'e3');
   await p.locator('[data-cota="dato"] text').click(); await p.fill('.cotain', '3/12'); await p.keyboard.press('Enter');
   assert.strictEqual(JSON.parse(await est()).dato.valor, 0.25);
   await p.locator('[data-cota="d:0"] text').click(); await p.fill('.cotain', '5'); await p.keyboard.press('Enter');
-  s = JSON.parse(await est()); assert.deepStrictEqual([s.carga.lista[0].x, s.apoyos.der.x], [5, 23]);
+  s = JSON.parse(await est()); assert.deepStrictEqual([s.carga.lista[0].x, s.apoyos.der.x], [5, 45]);
   await p.fill('[data-k="L"]', 'x'); await p.press('[data-k="L"]', 'Enter'); await p.waitForTimeout(30);
   assert(/número/.test(await p.textContent('#msgs')));
   await p.fill('[data-k="dato"]', '-9'); await p.press('[data-k="dato"]', 'Enter'); await p.waitForTimeout(30);
@@ -227,7 +233,7 @@ const url = 'file://' + path.resolve(__dirname, '../index.html') + '?lang=' + (p
         if (i % 3 === 2) {
           const c = await E(() => [...document.querySelectorAll('#listas input[data-k]')].map((q) => q.dataset.k)), k = c[Math.floor(az(0, c.length - 0.01))];
           const v = k === 'L' ? az(5, 60) : k === 'dy' ? az(-8, 8) : k === 'dato' ? az(-1, 12) : az(0.5, 30);
-          await p.fill(`[data-k="${k}"]`, v.toFixed(2).replace('.', i % 2 ? ',' : '.')); await p.press(`[data-k="${k}"]`, 'Enter'); await p.waitForTimeout(20);
+          await p.fill(`[data-k="${k}"]`, v.toFixed(2).replace('.', i % 2 ? ',' : '.')); await p.press(`[data-k="${k}"]`, 'Enter'); await p.waitForFunction(() => !EC.app.editor.sesion);
         } else {
           const h = await E(() => [...document.querySelectorAll('#sv [data-carga], #sv [data-apoyo], #sv [data-dato]')].map((q) => { const c = q.getBoundingClientRect(); return [c.x + c.width / 2, c.y + 12]; })), [x, y] = h[Math.floor(az(0, h.length - 0.01))];
           await p.mouse.move(x, y); await p.mouse.down(); await p.mouse.move(x + az(-150, 150), y + az(-120, 120), { steps: 3 });

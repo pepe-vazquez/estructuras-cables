@@ -81,7 +81,7 @@
     g += nd(56, 44) + nd(230, 44) + ln(126, 44, 126, 109, 'gflecha dato') + tx(132, 72, 'f', 'cr-kt') + tx(143, 184, _t('tres cables con las mismas cargas'), 'tm', 'middle');
     const A = [300, 60], Q = [386, 142];
     g += poli([A, [340, 112], Q], 'cab') + nd(...A) + nd(340, 112) + nd(...Q, 5) + fl(A[0], A[1] - 6, A[0], A[1] - 34, 'cr-k') + fl(A[0] - 6, A[1], A[0] - 36, A[1], 'cr-r') + tx(A[0] - 26, A[1] + 17, 'H', 'cr-rt', 'middle') + tx(A[0] + 8, A[1] - 26, 'V', 'cr-kt') + fl(340, 118, 340, 148, 'cr-l') + fl(Q[0] + 7, Q[1] + 3, Q[0] + 40, Q[1] + 16, 'nd-u') + ln(424, 60, 424, 142, 'cr-ct') + ln(420, 60, 428, 60, 'cr-ct') + ln(420, 142, 428, 142, 'cr-ct') + tx(418, 105, 'f', 'cr-ctt', 'end') + tx(Q[0] - 4, Q[1] - 12, 'C', 'mptt', 'middle');
-    return svg(440, 194, _t('Tres cables en equilibrio con las mismas cargas y distinta flecha; al lado, la parte izquierda aislada con momentos en el punto C de flecha conocida'), g);
+    return svg(440, 194, _t('Tres cables en equilibrio con las mismas cargas y distinta flecha; junto a ellos, el lado izquierdo aislado con momentos en el punto C de flecha conocida'), g);
   }
 
   function fig5() {
@@ -137,7 +137,7 @@ ${fig(fig3(), _t('Los dos triángulos tienen el mismo ángulo α: son semejantes
       `<h3>${_t('4. El dato adicional.')}</h3>
 <p>${_t('Las dos reacciones tienen cuatro componentes y el equilibrio de todo el cable permite formular tres ecuaciones. Por eso, con los mismos apoyos y las mismas cargas hay <b>infinitos cables</b> en equilibrio, con formas más o menos descolgadas desde los apoyos.')}</p>
 <p>${_t('Para saber de cuál se trata, el enunciado aporta <b>un dato adicional sobre su forma</b>: la flecha de un punto o la pendiente de un tramo. Con ese dato adicional se plantea la cuarta ecuación.')}</p>
-<p>${_t('Si se conoce la flecha de C, esa ecuación es ΣM<sub>C</sub> = 0 <b>de una sola parte</b> del cable. Es la misma idea que la rótula de un pórtico triarticulado, con una diferencia: en un cable el momento es nulo en todos los puntos.')}</p>
+<p>${_t('Si se conoce la flecha de C, esa ecuación es ΣM<sub>C</sub> = 0 <b>de un solo lado</b> del cable. Es la misma idea que la rótula de un pórtico triarticulado, con una diferencia: en un cable el momento es nulo en todos los puntos.')}</p>
 ${fig(fig4(), _t('Se elige C porque es el punto donde se conoce el brazo de H. La tracción del tramo cortado pasa por C y no genera momento.'))}`,
       `<h3>${_t('5. Carga uniforme: una parábola.')}</h3>
 <p>${_t('Con una carga w constante por metro de <b>proyección horizontal</b>, como la de un tablero colgado, y con el origen en el punto más bajo B:')}</p>

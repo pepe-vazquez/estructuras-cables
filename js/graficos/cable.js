@@ -106,10 +106,10 @@
       g += `<g class="ob-apoyo${op.sel === id ? ' sel' : ''}">${S.apoyoFijo(x, y, 270, 1.15)}</g>`;
       if (id === 'der' && !op.fijo) hit += `<rect x="${r2(x - 22)}" y="${r2(y - 40)}" width="44" height="52" class="hit" data-apoyo="der"><title>${_t`Apoyo ${nom.der}: arrástralo para cambiar la luz y el desnivel`}</title></rect>`;
       if (!ver.reacciones) return;
-      const vv = ok && visible(v), vh = ok && visible('H'), a = y - 40, b = y - 76, cv = vv ? 'reac' : 'reac inc', ch = vh ? 'reac' : 'reac inc';
+      const vv = ok && visible(v), vh = ok && visible('H'), a = y - 40, b = y - 76, cv = vv ? 'reac calc' : 'reac', ch = vh ? 'reac calc' : 'reac';
       g += vv && r[v] < 0 ? S.flecha(x, b, x, a, cv, 10) : S.flecha(x, a, x, b, cv, 10);
       R.segmento(x, a, x, b + 4);
-      et += R.poner([[x, b - 11], [x - 50 * s, b + 12], [x + 50 * s, b + 12]], `${sub(nom[id], 'y')} = ${vv ? n(Math.abs(r[v])) + ' kN' : '?'}`, 'reac-t');
+      et += R.poner([[x, b - 11], [x - 50 * s, b + 12], [x + 50 * s, b + 12]], `${sub(nom[id], 'y')} = ${vv ? n(Math.abs(r[v])) + ' kN' : '?'}`, vv ? 'reac-t calc' : 'reac-t');
       g += S.flecha(x + 9 * s, y, x + 48 * s, y, ch, 10);
       R.segmento(x + 9 * s, y, x + 48 * s, y);
       if (!vh) {                                   // incógnita: siempre pegada a su flecha
@@ -119,7 +119,7 @@
         return;
       }
       if (estrecho && id === 'der') return;
-      et += R.poner([[x + 64 * s, y + 20], [x + 52 * s, y + 36], [x + 40 * s, y - 9]], `H = ${n(r.H)}${estrecho ? '' : ' kN'}`, 'reac-t');
+      et += R.poner([[x + 64 * s, y + 20], [x + 52 * s, y + 36], [x + 40 * s, y - 9]], `H = ${n(r.H)}${estrecho ? '' : ' kN'}`, 'reac-t calc');
     });
 
     const xDes = Math.min(W - 18, X(L) + (estrecho ? 82 : 128));
@@ -201,10 +201,17 @@
 
     // cotas, siempre con dos decimales
     if (ver.cotas) {
+      let fin = { arriba: -Infinity, abajo: -Infinity };
       const cota = (xa, xb, y, clave, txt) => {
-        const corto = txt.replace(/[.,]00$/, '');
-        if (X(xb) - X(xa) < txt.length * 7.6) txt = corto;      // 10,00 pasa a 10 si no cabe
-        const m = (X(xa) + X(xb)) / 2, an = Math.max(txt.length * 7.6, 30), cabe = X(xb) - X(xa) >= txt.length * 7.2, yt = cabe ? y - 5 : y + 15;
+        // si no cabe sobre su tramo baja a una segunda fila, y varias seguidas se alternan; en último caso, 10,00 pasa a 10
+        const m = (X(xa) + X(xb)) / 2, medio = () => txt.length * 3.8, libre = (fin) => m - medio() > fin + 3;
+        let cabe = X(xb) - X(xa) >= txt.length * 7.6;
+        if (!cabe && !libre(fin.abajo)) {
+          if (libre(fin.arriba)) cabe = true;
+          else { txt = txt.replace(/[.,]00$/, ''); cabe = X(xb) - X(xa) >= txt.length * 7.2; }
+        }
+        fin[cabe ? 'arriba' : 'abajo'] = m + medio();
+        const an = Math.max(txt.length * 7.6, 30), yt = cabe ? y - 5 : y + 15;
         const q = ln(X(xa), y, X(xb), y, 'ct') + [xa, xb].map((x) => `<circle cx="${r2(X(x))}" cy="${r2(y)}" r="2.4" class="ctp"/>`).join('') +
           (clave && !op.fijo ? `<rect x="${r2(m - an / 2)}" y="${r2(yt - 16)}" width="${r2(an)}" height="24" rx="4" class="cota-hit"/>` : '') + S.texto(m, yt, txt, 'ctt', 'middle');
         return clave ? editable(clave, q) : q;
@@ -213,6 +220,7 @@
       let y = Math.min(fondo + 32, H - 46);
       for (let i = 1; i < xs.length; i += 1) g += cota(xs[i - 1], xs[i], y, uni ? null : 'd:' + (i - 1), uni && !fo.completa ? (i === 1 ? 'x = ?' : 'L − x') : n(xs[i] - xs[i - 1]));
       y += 34;
+      fin = { arriba: -Infinity, abajo: -Infinity };
       g += cota(0, L, y, 'L', n(L));
       // desnivel entre apoyos
       const x = xDes, ya = Y(0), yb = Y(-dy), corto = Math.abs(ya - yb) < 36, ym = corto ? Math.max(ya, yb) + 46 : (ya + yb) / 2;

@@ -13,7 +13,7 @@ Aplicación web interactiva para definir un cable colgado de dous apoios, con ca
 - **Definir o cable no debuxo:** apoios a igual ou distinta altura e cargas verticais, puntuais (ata oito) ou uniforme por metro de proxección horizontal en toda a luz. Todo se arrastra ou se teclea, con imán, cotas editables, desfacer e refacer.
 - **Elixir o dato adicional** que determina o cable: a frecha dun punto, a pendente dun tramo extremo ou a profundidade do punto máis baixo.
 - **Resolvelo primeiro a man:** os resultados están ocultos ao abrir. Cada ecuación e cada valor descóbrese ao premelo, con pistas.
-- **Seguir a resolución paso a paso:** equilibrio de todo o cable, momentos nunha parte, equilibrio de cada punto, semellanza de triángulos e comprobación no punto que se elixa. Con carga uniforme, a parábola e a posición do punto máis baixo.
+- **Seguir a resolución paso a paso:** equilibrio de todo o cable, momentos nun lado, equilibrio de cada punto, semellanza de triángulos e comprobación no punto que se elixa. Con carga uniforme, a parábola e a posición do punto máis baixo.
 - **Ver o resultado:** cable máis groso onde a tracción é maior, táboa de resultados e polígono de forzas.
 - **Explorar a familia de cables:** coas mesmas cargas e os mesmos apoios, como cambian a frecha e as traccións ao variar H.
 - **Exemplos e exames:** doce, cada un co que se practica nel.

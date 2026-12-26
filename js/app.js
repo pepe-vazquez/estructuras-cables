@@ -228,10 +228,10 @@
   const boton = (g, v, t, on) => `<button type="button" data-op="${g}" data-v="${v}" aria-pressed="${on}">${t}</button>`;
   function opcionHTML(p, D) {
     const e = hist.estado, nom = M.nombres(e);
-    if (p.opcion === 'parte') return `<div class="seg" role="group" aria-label="${_t('Parte del cable que se estudia')}">${boton('parte', 'izq', _t('Parte izquierda'), D.parte === 'izq')}${boton('parte', 'der', _t('Parte derecha'), D.parte === 'der')}</div>`;
+    if (p.opcion === 'parte') return `<div class="seg" role="group" aria-label="${_t('Lado del cable que se estudia')}">${boton('parte', 'izq', _t('Lado izquierdo'), D.parte === 'izq')}${boton('parte', 'der', _t('Lado derecho'), D.parte === 'der')}</div>`;
     if (p.opcion === 'comp') {
       const ids = e.carga.tipo === 'uniforme' ? ['izq', 'bajo', 'der'] : ['izq', ...e.carga.lista.map((q) => q.id), 'der'], k = p.comp.punto, medio = k > 0 && k < ids.length - 1;
-      return `<div class="opfila"><span class="t">${_t('Momentos en')}</span><div class="seg" role="group" aria-label="${_t('Punto donde se toman momentos')}">${ids.map((q, i) => boton('punto', q, nom[q], i === k)).join('')}</div>${medio ? `<div class="seg" role="group" aria-label="${_t('Parte del cable que se estudia')}">${boton('lado', 'izq', _t('Parte izquierda'), p.comp.parte === 'izq')}${boton('lado', 'der', _t('Parte derecha'), p.comp.parte === 'der')}</div>` : `<span class="t">${_t('todo el cable')}</span>`}</div>`;
+      return `<div class="opfila"><span class="t">${_t('Momentos en')}</span><div class="seg" role="group" aria-label="${_t('Punto donde se toman momentos')}">${ids.map((q, i) => boton('punto', q, nom[q], i === k)).join('')}</div>${medio ? `<div class="seg" role="group" aria-label="${_t('Lado del cable que se estudia')}">${boton('lado', 'izq', _t('Lado izquierdo'), p.comp.parte === 'izq')}${boton('lado', 'der', _t('Lado derecho'), p.comp.parte === 'der')}</div>` : `<span class="t">${_t('todo el cable')}</span>`}</div>`;
     }
     return '';
   }

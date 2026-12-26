@@ -13,7 +13,7 @@ Es una web estática: no necesita instalación ni servidor propio. Funciona en c
 - **Definir el cable en el dibujo:** apoyos a igual o distinta altura y cargas verticales, puntuales (hasta ocho) o uniforme por metro de proyección horizontal en toda la luz. Todo se arrastra o se teclea, con imán, cotas editables, deshacer y rehacer.
 - **Elegir el dato adicional** que determina el cable: la flecha de un punto, la pendiente de un tramo extremo o la profundidad del punto más bajo.
 - **Resolverlo primero a mano:** los resultados están ocultos al abrir. Cada ecuación y cada valor se descubre al pulsarlo, con pistas.
-- **Seguir la resolución paso a paso:** equilibrio de todo el cable, momentos en una parte, equilibrio de cada punto, semejanza de triángulos y comprobación en el punto que se elija. Con carga uniforme, la parábola y la posición del punto más bajo.
+- **Seguir la resolución paso a paso:** equilibrio de todo el cable, momentos en un lado, equilibrio de cada punto, semejanza de triángulos y comprobación en el punto que se elija. Con carga uniforme, la parábola y la posición del punto más bajo.
 - **Ver el resultado:** cable más grueso donde la tracción es mayor, tabla de resultados y polígono de fuerzas.
 - **Explorar la familia de cables:** con las mismas cargas y los mismos apoyos, cómo cambian la flecha y las tracciones al variar H.
 - **Ejemplos y exámenes:** doce, cada uno con lo que se practica en él.

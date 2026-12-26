@@ -31,9 +31,9 @@
       nota: '', figura: { tipo: 'cuerpo', desde: 0, hasta: 2, proyecta: true }
     });
     lista.push({
-      id: 'origen', titulo: _t('Ecuación del cable: momentos en una parte'),
-      texto: _t('En B el cable es horizontal, así que allí la tracción solo tiene componente horizontal, H. Se aísla la parte del cable entre B y un punto cualquiera P, a una distancia horizontal x y una altura y, y se toman momentos en P.'),
-      pista: _t('La resultante de la carga de esa parte es w·x y está en el centro, a x/2 de cada extremo.'),
+      id: 'origen', titulo: _t('Ecuación del cable: momentos en un punto cualquiera'),
+      texto: _t('En B el cable es horizontal, así que allí la tracción solo tiene componente horizontal, H. Se aísla el cable entre B y un punto cualquiera P, a una distancia horizontal x y una altura y, y se toman momentos en P.'),
+      pista: _t('La resultante de la carga entre B y P es w·x y está en el centro, a x/2 de cada extremo.'),
       items: [linea('origen/SM', `${SM('P')} = 0:`, '−H·y + w·x·(x / 2) = 0'), linea('origen/y', _t('Despejando:'), 'y = w·x² / (2·H)')],
       nota: _t('Es una parábola. La ecuación vale para los dos lados de B, midiendo x siempre desde B.'),
       figura: { tipo: 'trozo' }
@@ -68,10 +68,10 @@
       nota: _t('H es la tracción en el punto más bajo y la componente horizontal en todo el cable.'),
       figura: { tipo: 'cuerpo', desde: 0, hasta: 1, corte: 'der', cotas: true, cotaX: true }
     });
-    [['izq', 'A', Ay, 'Va', Va, x, 0, 1, _t('izquierda')], ['der', 'C', Cy, 'Vb', Vb, L - x, 1, 2, _t('derecha')]].forEach(([id, N, Vy, mag, V, a, i, j, lado]) => lista.push({
-      id: 'parte-' + id, titulo: _t`${SF('y')} = 0, parte ${lado}`,
-      texto: _t`Se corta por B y se estudia la parte ${lado}. En B no hay componente vertical, así que ${N} equilibra toda la carga que hay entre ${N} y B.`,
-      pista: _t('La resultante de la carga es w por la longitud horizontal de esa parte.'),
+    [['izq', 'A', Ay, 'Va', Va, x, 0, 1, _t('izquierdo')], ['der', 'C', Cy, 'Vb', Vb, L - x, 1, 2, _t('derecho')]].forEach(([id, N, Vy, mag, V, a, i, j, lado]) => lista.push({
+      id: 'parte-' + id, titulo: _t`${SF('y')} = 0, lado ${lado}`,
+      texto: _t`Se corta por B y se estudia el lado ${lado}. En B no hay componente vertical, así que ${N} equilibra toda la carga que hay entre ${N} y B.`,
+      pista: _t('La resultante de la carga es w por la longitud horizontal de ese lado.'),
       items: [linea(`parte-${id}/SFy`, `${SF('y')} = 0:`, `${Vy} − ${n(w)}·${n(a)} = 0`, ['xB']), res(mag, Vy, V, 'kN')],
       nota: '', figura: { tipo: 'cuerpo', desde: i, hasta: j, corte: id === 'izq' ? 'der' : 'izq', cotas: true, cotaX: true }
     }));
@@ -104,7 +104,7 @@
     const mags = [...new Set(t.map((z) => z.mag).filter(Boolean))];
     lista.push({
       id: 'comprobar', titulo: _t`Comprobación: ${SM(N)} = 0`, opcion: 'comp', comp: { punto: ['izq', 'bajo', 'der'].indexOf(punto), parte: izq ? 'izq' : 'der' },
-      texto: todo ? _t`Se toman momentos en ${N} con todo el cable. La carga se sustituye por su resultante, en el centro de la luz.` : _t`Se corta por B y se estudia la parte ${izq ? _t('izquierda') : _t('derecha')}. La otra, a trazos, se separa. La carga se sustituye por su resultante, en el centro de la parte elegida.`,
+      texto: todo ? _t`Se toman momentos en ${N} con todo el cable. La carga se sustituye por su resultante, en el centro de la luz.` : _t`Se corta por B y se estudia el lado ${izq ? _t('izquierdo') : _t('derecho')}. El otro, a trazos, se separa. La carga se sustituye por su resultante, en el centro del lado elegido.`,
       pista: _t('La tracción en B es horizontal y pasa por B: no genera momento.'),
       items: [linea(id0 + '/SM', lhs, `${suma(t)} = 0`, ['xB']), sigue(id0 + '/num', lhs, `${suma(t, () => true)} = ${n(resto)} ✓`, ['xB', ...mags])],
       nota: _t('Las sumas se hacen con todos los decimales. Con los valores redondeados puede quedar un resto pequeño.'),

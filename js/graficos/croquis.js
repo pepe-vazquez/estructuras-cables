@@ -201,9 +201,9 @@
     if (enO) g += monigote(X(enO.x), Y(enO.f), fig.corte === 'der' || (!fig.corte && fig.O === 0) ? (fig.corte ? 'l' : 'r') : fig.corte === 'izq' ? 'r' : fig.O === ult ? 'l' : 'b');
     if (fig.corte) {
       const x = fig.corte === 'der' ? (X(x1) + X(L0)) / 2 : (X(0) + X(x0)) / 2;
-      et += L.poner([[x, Y(f1) + 30], [x, Y(f1) + 46], [x, Y(f0) - 14]], _t('parte separada'), 'cr-sep', 11);
+      et += L.poner([[x, Y(f1) + 30], [x, Y(f1) + 46], [x, Y(f0) - 14]], _t('lado separado'), 'cr-sep', 11);
     }
-    return svg(W, r2(H), _t`${fig.corte ? _t('Parte del cable aislada') : _t('Cable aislado')} con sus cargas y sus fuerzas${enO ? _t`, momentos en ${nom[enO.id]}` : ''}`, g + et);
+    return svg(W, r2(H), _t`${fig.corte ? _t('Lado del cable aislado') : _t('Cable aislado')} con sus cargas y sus fuerzas${enO ? _t`, momentos en ${nom[enO.id]}` : ''}`, g + et);
   }
 
   /* ---------- equilibrio de un punto, con las proyecciones de cada tracción ----------
@@ -334,7 +334,7 @@
     g += S.flecha((x0 + x1) / 2, 84, (x0 + x1) / 2, 142, 'cr-l', 10) + S.texto((x0 + x1) / 2 - 8, 94, 'w·x', 'cr-lt', 'end');
     g += monigote(x1, yt, 'l');
     g += `<circle cx="${x0}" cy="${yb}" r="4" class="cr-n"/><circle cx="${x1}" cy="${yt}" r="4" class="cr-n"/>` + S.texto(x0, yb - 10, 'B', 'cr-nt', 'middle');
-    return svg(W, H, _t('Parte del cable entre el punto más bajo y un punto cualquiera, con H, la tracción T y la resultante w·x'), g);
+    return svg(W, H, _t('Cable entre el punto más bajo y un punto cualquiera, con H, la tracción T y la resultante w·x'), g);
   }
 
   // Rótulo girado con la pendiente de un segmento, por encima (lado = −1) o por debajo (+1).
