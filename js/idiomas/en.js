@@ -527,6 +527,7 @@
   "El enunciado incluye el esquema acotado del cable por determinar, sus apoyos, sus cargas, el dato adicional y lo que se pide. A continuación se añaden los apartados de la solución que marques.": "The problem statement includes the dimensioned diagram of the cable to be determined, its supports, its loads, the additional condition and what is asked. The parts of the solution you tick are added after it.",
   "Resolución paso a paso, con sus ecuaciones y sus croquis": "Step-by-step solution, with its equations and sketches",
   "Cancelar": "Cancel",
+  "Volver a todas las aplicaciones": "Back to all the apps",
   "Departamento (DCEACA)": "Department (DCEACA)",
   "Logotipo del Departamento": "Department logo",
   "ETSAC": "ETSAC",

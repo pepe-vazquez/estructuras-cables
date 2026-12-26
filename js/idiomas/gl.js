@@ -527,6 +527,7 @@
   "El enunciado incluye el esquema acotado del cable por determinar, sus apoyos, sus cargas, el dato adicional y lo que se pide. A continuación se añaden los apartados de la solución que marques.": "O enunciado inclúe o esquema acoutado do cable por determinar, os seus apoios, as súas cargas, o dato adicional e o que se pide. A continuación engádense os apartados da solución que marques.",
   "Resolución paso a paso, con sus ecuaciones y sus croquis": "Resolución paso a paso, coas súas ecuacións e os seus croquis",
   "Cancelar": "Cancelar",
+  "Volver a todas las aplicaciones": "Volver a todas as aplicacións",
   "Departamento (DCEACA)": "Departamento (DCEACA)",
   "Logotipo del Departamento": "Logotipo do Departamento",
   "ETSAC": "ETSAC",
