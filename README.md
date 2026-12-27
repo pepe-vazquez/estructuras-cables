@@ -82,7 +82,7 @@ node pruebas/navegador.test.js     # necesita Playwright
 ## Autoría y créditos
 
 - **Autor:** Pepe Vázquez-Rodríguez, doctor arquitecto, integrado en el Grupo de innovación educativa Diseño de Estructuras Arquitectónicas. Profesor titular del área de Estructuras Arquitectónicas de la Escuela Técnica Superior de Arquitectura, Universidade da Coruña.
-- La aplicación se ha desarrollado con Claude (Anthropic) como principal desarrollador.
+- La aplicación se ha desarrollado con Claude (Anthropic) como principal desarrollador y ChatGPT como supervisor del trabajo.
 
 ## Licencia
 
